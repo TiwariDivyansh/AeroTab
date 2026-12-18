@@ -1,4 +1,4 @@
-# 🌊 AeroTab — Frutiger Aero New Tab Extension
+# 🌊 AeroTab — Frutiger Aero
 
 [![Frutiger Aero](https://img.shields.io/badge/Aesthetic-Frutiger%20Aero-00b4d8?style=for-the-badge)](https://en.wikipedia.org/wiki/Frutiger_Aero)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-4ade80?style=for-the-badge)](https://developer.chrome.com/docs/extensions/mv3/intro/)
