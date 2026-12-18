@@ -1,121 +1,76 @@
-# 🌊 AeroTab — Frutiger Aero New Tab Extension
+# AeroTab — a brighter web
 
-[![Frutiger Aero](https://img.shields.io/badge/Aesthetic-Frutiger%20Aero-00b4d8?style=for-the-badge)](https://en.wikipedia.org/wiki/Frutiger_Aero)
-[![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-4ade80?style=for-the-badge)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Zero Dependencies](https://img.shields.io/badge/Stack-Vanilla%20JS%20%2B%20Canvas%20%2B%20Web%20Audio-1aabf0?style=for-the-badge)](https://developer.mozilla.org/)
+Bring back the optimistic, glossy, nature-meets-technology look of the late 2000s. AeroTab is a lightweight, local-first Frutiger Aero experience for Chromium browsers.
 
-> **Rediscover the tech-optimistic future of 2004–2013.**
-> Transform every new browser tab into an authentic, living Frutiger Aero dashboard featuring animated water caustics, Vista aurora ribbons, skeuomorphic glass gadgets, and synthesized ambient soundscapes.
+**This is the v2 design preview**, not a Chrome Web Store release.
 
----
+## What is different in v2?
 
-## ✨ Features
+- An artwork-first new tab: curated classic Aero imagery, glass controls, a large clock, search, and personal quick links.
+- Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds, spanning Aero, Aqua, Eco, Zen, Metro, and dark aesthetics.
+- Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
+- Five locally synthesized ambient soundscapes, the original collection of music, and the option to play your own audio file.
+- A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
+- Two standalone browser appearance themes: Crystal Glass and Midnight Aurora.
+- Optional light styling for Google and YouTube, only after you grant access.
 
-- **🌐 Dynamic Living Canvas Backgrounds**
-  - Shifts seamlessly through 4 times of day: *Morning*, *Afternoon*, *Sunset/Evening*, and *Night*.
-  - Authentic undulating Windows Vista aurora ribbons and light motes.
-  - Interactive water ripples on click.
-  - 5 Theme Presets:
-    1. **Vista Aurora** — Signature green-blue aurora borealis & warm sun ray highlights.
-    2. **Aqua Marine** — Deep oceanic caustics and rising glass bubbles.
-    3. **Eco Biophilia** — Clean technology meets lush nature with glowing fireflies.
-    4. **Bliss Horizon** — Rolling green hills inspired by Windows XP under brilliant azure skies.
-    5. **Longhorn Sunset** — Nostalgic warm amber dusk glow inspired by Windows Longhorn builds.
+No account, analytics, build framework, or runtime dependencies. Existing settings are migrated where possible.
 
-- **⏱️ Vista Sidebar Gadgets**
-  - **Aero Analog Clock:** Skeuomorphic glass dial, high-precision ticks, gloss crescent highlight, and electric blue sweeping seconds.
-  - **Atmosphere / Weather:** Real-time temperature & forecast powered by **Open-Meteo** (works instantly out-of-the-box with **zero API key required**), plus optional OpenWeatherMap key support.
-  - **Focus Tasks:** Instant sticky tasks with skeuomorphic glass checkboxes and persistent local storage.
-  - **Quick Launch Bookmarks:** One-click shortcuts with automatic high-res favicon resolution.
+## Try it
 
-- **🎵 Procedural Ambient Sound Engine**
-  - Powered 100% by the **Web Audio API** — **zero external audio downloads or broken links**.
-  - Synthesized ambient channels:
-    - 🌧️ *Gentle Rain* (filtered pink noise)
-    - 💧 *Water Ripples* (modulated liquid bandpass)
-    - 🔔 *Vista Chime* (dreamy FM harmonic chords)
-    - 🐦 *Forest Birds* (randomized organic chirps)
-    - ⌨️ *Soft Typing* (tactile key impulses)
-  - Flyout audio mixer with individual volume faders and master level control.
+### Install the extension (Chrome or compatible Chromium browser)
 
-- **💻 Windows Vista / 7 Aero Taskbar**
-  - Translucent frosted glass bottom bar with specular highlight and inner bevel.
-  - Glowing 3D Aero start orb button.
-  - Slide-out customization & settings panel with live theme previews and JSON backup/restore.
+1. Download this repository as a ZIP and extract it, or clone it locally.
+2. Open `chrome://extensions` (or `edge://extensions`).
+3. Enable Developer mode, click **Load unpacked**, and select the AeroTab repository folder.
+4. Open a new tab. Choose a world, sound, or your settings from the bottom dock.
 
-- **⚡ Blazing Fast & Privacy First**
-  - Sub-30ms load times.
-  - 100% client-side: Zero tracking, zero telemetry, zero cookies.
-  - Works completely offline.
+To use the browser's own new tab again, disable AeroTab in Extensions.
 
----
+### Preview without installing
 
-## 🚀 Installation
+With Node.js 20 or newer, from the repository folder:
 
-### Option 1: Install as a Chrome / Edge / Brave Extension (Recommended)
-1. Open Google Chrome, Microsoft Edge, or Brave.
-2. Navigate to `chrome://extensions` (or `edge://extensions`).
-3. Toggle on **"Developer mode"** in the top-right corner.
-4. Click **"Load unpacked"**.
-5. Select the `AeroTab/` folder from this repository:
-   `c:\Users\divpr\Downloads\Passion Projects\AeroTab\`
-6. Open a new tab (`Ctrl + T`) — welcome to AeroTab!
-
-### Option 2: Run as a Standalone Web Dashboard
-You can open `newtab.html` directly in any web browser, or serve it with any local web server:
-```bash
-# Using Node.js
-npx serve AeroTab -p 3000
-```
-Then visit `http://localhost:3000/newtab.html`.
-
----
-
-## 📂 Project Architecture
-
-```
-AeroTab/
-├── manifest.json              # Chrome Extension Manifest V3 configuration
-├── newtab.html                # Main application single-page shell
-├── css/
-│   ├── reset.css              # Minimal cross-browser CSS reset
-│   ├── design-system.css      # Skeuomorphic tokens, glass classes, Aero blue palette
-│   ├── layout.css             # 3-column CSS Grid layout & responsive rules
-│   ├── widgets.css            # Vista sidebar gadget card styling
-│   ├── taskbar.css            # Windows 7 / Vista style taskbar & sound mixer flyout
-│   ├── settings.css           # Slide-out glass settings drawer
-│   └── animations.css         # Keyframe animations (fade, shimmer, float)
-├── js/
-│   ├── app.js                 # Entry point & lifecycle coordinator
-│   ├── utils.js               # Formatting, math, debounce, color interpolation
-│   ├── storage.js             # Transparent sync between chrome.storage and localStorage
-│   ├── themes.js              # Theme definitions & dynamic CSS property injector
-│   ├── background-engine.js   # Canvas 2D engine: aurora ribbons, caustics, particles
-│   ├── greeting.js            # Time-of-day greeting & daily focus input
-│   ├── clock-widget.js        # Digital, analog canvas dial, & taskbar clocks
-│   ├── weather-widget.js      # Open-Meteo zero-key weather engine with 30m cache
-│   ├── tasks-widget.js        # Quick focus tasks with strikethrough & persistence
-│   ├── bookmarks-widget.js    # Quick launch bookmark shortcuts
-│   ├── sound-engine.js        # Web Audio API procedural sound synthesizer & mixer
-│   └── settings.js            # Settings manager & JSON backup/restore
-├── icons/
-│   ├── icon-16.png            # Extension icon 16x16
-│   ├── icon-32.png            # Extension icon 32x32
-│   ├── icon-48.png            # Extension icon 48x48
-│   └── icon-128.png           # Extension icon 128x128
-└── README.md                  # Project documentation
+```sh
+npm run preview
 ```
 
----
+Open the generated `preview.html` in your browser. Alternatively run `npm run dev` and open the displayed local URL. The standalone preview does not support extension permissions or the toolbar popup.
 
-## 🎨 Design Philosophy: True Frutiger Aero
-Unlike generic modern glassmorphism (which is flat and monochrome), true **Frutiger Aero** embodies:
-- **Depth & Specularity:** Top-half semi-elliptical reflections and glossy light shines.
-- **Biophilic Optimism:** Vibrant greens, tropical cyans, luminous light rays, and pure blue skies.
-- **Skeuomorphic Tactility:** Tactile pill buttons, radial orbs, and glass bezels.
-- **Living Motion:** Gently undulating aurora waves, bubbling water, and soothing audio.
+### Match the browser frame
 
----
+The companion themes are separate packages, not required by the extension. Load either `browser-themes/crystal` or `browser-themes/aurora` via **Load unpacked**. Chromium controls which native browser surfaces can be themed. Restore your previous or default browser appearance from the browser settings.
 
-## 📄 License
-MIT License. Free to use, modify, and distribute.
+## Privacy and performance
+
+Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Google and YouTube styling is opt-in, and the extension does not request access to all websites.
+
+The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in and plays while its new-tab page remains open. The user-provided audio file is not uploaded and must be selected again in a new tab.
+
+## Development
+
+```sh
+npm test
+npm run preview
+npm run themes
+```
+
+- `src/worlds.mjs`: scene catalog, procedural art, and atmospheric effects
+- `src/aero.css`: visual system, layout and responsive design
+- `src/state.mjs`: preferences, safe navigation, storage and migration
+- `src/audio.mjs`: soundscape engine and local playback
+- `src/services.mjs`, `src/worker.mjs`: weather and optional site styling
+- `browser-themes/`: optional native browser themes
+
+## Artwork and music
+
+The v2 gallery deliberately prioritizes the original repository's existing artwork over newly generated AI imagery. The procedural scenes and browser textures are original code-rendered artwork. The provenance and redistribution permissions of the inherited wallpapers, music and icons still need individual verification; see [ASSET_CREDITS.md](ASSET_CREDITS.md). This preview is not a claim that those third-party assets are freely redistributable.
+
+## Next steps
+
+- Review the visual direction and refine scene collections with community feedback.
+- Audit asset provenance and secure artist permission for a public distributable release.
+- Verify native extension installation, companion themes, weather and website styling across Chromium browsers.
+- Improve persistent ambience across browsing sessions and evaluate a broader, permission-conscious site styling system.
+
+Contributions, bug reports, and scene suggestions are welcome.

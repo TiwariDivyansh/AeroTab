@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,access} from 'node:fs/promises';
+import {normalize,DEFAULTS,safeURL,searchTarget,localDate,Store} from '../src/state.mjs';
+import {WORLDS,LEGACY,FEATURED,ALL_WORLDS,getWorld} from '../src/worlds.mjs';
+import {findCities,readWeather,siteOrigins} from '../src/services.mjs';
+import {SOUNDS,TRACKS,getSound} from '../src/audio.mjs';
+
+test('default state has valid assets and distinct curated and original worlds',()=>{
+  assert.equal(DEFAULTS.theme,FEATURED[0].id);
+  assert.equal(ALL_WORLDS.length,new Set(ALL_WORLDS.map(w=>w.id)).size);
+  assert.ok(WORLDS.length>=6);
+  assert.equal(getWorld('not-a-world').id,DEFAULTS.theme);
+  assert.equal(getSound('missing').id,SOUNDS[0].id);
+});
+test('every configured existing asset is present',async()=>{
+  await Promise.all(LEGACY.map(w=>access(new URL('../wallpapers/'+w.file,import.meta.url))));
+  await Promise.all(TRACKS.map(t=>access(new URL('../'+t.file,import.meta.url))));
+});
+test('URL validation accepts safe navigation, rejects unsafe schemes and credentials',()=>{
+  assert.equal(safeURL('example.com'), 'https://example.com/');
+  assert.equal(safeURL('https://example.com/a?x=b'),'https://example.com/a?x=b');
+  assert.equal(safeURL('localhost:3210'),'https://localhost:3210/');
+  for(const v of ['javascript:alert(1)','data:text/html,abc','file:///secret','https://user:password@example.com','https://a b',''])assert.equal(safeURL(v),null,v);
+});
+test('search routing handles URLs, provider choices, special characters and blank terms',()=>{
+  assert.equal(searchTarget('example.com/path','google'),'https://example.com/path');
+  assert.equal(searchTarget('frutiger & aero','duckduckgo'),'https://duckduckgo.com/?q=frutiger%20%26%20aero');
+  assert.equal(searchTarget('water','youtube'),'https://www.youtube.com/results?search_query=water');
+  assert.equal(searchTarget('','google'),null);
+  assert.equal(searchTarget('water','invalid'),'https://www.google.com/search?q=water');
+});
+test('normalization preserves migrated content, clamps settings and discards unsafe data',()=>{
+  const migrated=normalize({theme:'aqua-marine',userName:'Alex',soundVolume:4,bookmarks:[{id:'a',label:'Example',url:'example.com'},{label:'Bad',url:'javascript:alert(1)'}],tasks:[{id:'t',text:'Revise',done:true}],diaryEntries:[{id:'d',text:'Note',timestamp:10}],stickyNotesContent:'A note',unknown:'ignore'});
+  assert.equal(migrated.theme,'aquamarine');assert.equal(migrated.soundVolume,1);assert.equal(migrated.bookmarks.length,1);assert.equal(migrated.tasks[0].text,'Revise');assert.equal(migrated.diaryEntries[0].text,'Note');assert.equal(migrated.stickyNotesContent,'A note');assert.equal(migrated.unknown,undefined);
+  assert.equal(normalize(null).theme,FEATURED[0].id);
+  assert.equal(normalize({weatherLocation:{name:'X',latitude:100,longitude:20}}).weatherLocation,null);
+  assert.equal(localDate(new Date(2026,11,18)),'2026-12-18');
+});
+test('local migration and partial saves persist without overwriting other fields',async()=>{
+  const data=new Map([['aerotab_settings',JSON.stringify({userName:'Alex',stickyNotesContent:'hello',theme:'eco'})]]);
+  globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+  const store=new Store();const first=await store.load();assert.equal(first.userName,'Alex');assert.equal(first.stickyNotesContent,'hello');
+  await store.set({theme:'afterglow'});const second=await store.load();assert.equal(second.theme,'afterglow');assert.equal(second.stickyNotesContent,'hello');delete globalThis.localStorage;
+});
+test('weather services send only an explicit city or coordinates and respond to mocks',async()=>{
+  let request;
+  const city=await findCities('Jaipur',async url=>{request=url;return {ok:true,json:async()=>({results:[{name:'Jaipur',admin1:'Rajasthan',country:'India',latitude:26.9,longitude:75.8}]})}});
+  assert.equal(city[0].name,'Jaipur, Rajasthan, India');assert.equal(request.searchParams.get('name'),'Jaipur');
+  const weather=await readWeather(city[0],'imperial',true,async url=>{request=url;return {ok:true,json:async()=>({current:{temperature_2m:72.4,weather_code:0}})}});
+  assert.equal(weather.temperature,'72°F');assert.equal(request.searchParams.get('temperature_unit'),'fahrenheit');
+});
+test('manifest only requests declared permissions and references real modules',async()=>{
+  const manifest=JSON.parse(await readFile(new URL('../manifest.json',import.meta.url),'utf8'));
+  assert.equal(manifest.manifest_version,3);assert.equal(manifest.chrome_url_overrides.newtab,'newtab.html');
+  assert.ok(!manifest.host_permissions.includes('<all_urls>'));assert.ok(!manifest.content_scripts);assert.deepEqual(new Set(manifest.optional_host_permissions),new Set(Object.values(siteOrigins).flat()));
+  for(const path of [manifest.chrome_url_overrides.newtab,manifest.background.service_worker,manifest.action.default_popup,...Object.values(manifest.icons)])await access(new URL('../'+path,import.meta.url));
+});
+
+test('companion themes have PNG textures and valid manifests',async()=>{
+  for(const name of ['crystal','aurora']){
+    const dir=new URL('../browser-themes/'+name+'/',import.meta.url);
+    const manifest=JSON.parse(await readFile(new URL('manifest.json',dir),'utf8'));
+    assert.equal(manifest.manifest_version,3);
+    assert.ok(manifest.theme && !manifest.permissions);
+    for(const path of Object.values(manifest.theme.images)){
+      const png=await readFile(new URL(path,dir));
+      assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      assert.ok(png.readUInt32BE(16)>0 && png.readUInt32BE(20)>0);
+    }
+  }
+});

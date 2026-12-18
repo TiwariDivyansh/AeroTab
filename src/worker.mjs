@@ -1,0 +1,28 @@
+import {siteOrigins} from './services.mjs';
+
+const registeredId=site=>'aerotab-'+site;
+const sites=Object.keys(siteOrigins);
+async function current(){
+  const registered=await chrome.scripting.getRegisteredContentScripts();
+  const result={};
+  for(const site of sites)result[site]=registered.some(s=>s.id===registeredId(site))&&await chrome.permissions.contains({origins:siteOrigins[site]});
+  return result
+}
+async function toggle(site,enabled){
+  if(!sites.includes(site))throw Error('Unsupported site');
+  const ids=[registeredId(site)],registered=await chrome.scripting.getRegisteredContentScripts({ids});
+  if(enabled){
+    if(!await chrome.permissions.contains({origins:siteOrigins[site]}))throw Error('Site permission is required');
+    if(!registered.length)await chrome.scripting.registerContentScripts([{id:ids[0],matches:siteOrigins[site],css:['content-scripts/'+site+'.css'],runAt:'document_idle',persistAcrossSessions:true}]);
+  }else{
+    if(registered.length)await chrome.scripting.unregisterContentScripts({ids});
+    await chrome.permissions.remove({origins:siteOrigins[site]});
+  }
+  return {ok:true}
+}
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(sender.id!==chrome.runtime.id)return false;
+  if(msg?.type==='site-status'){current().then(reply,error=>reply({error:error.message}));return true}
+  if(msg?.type==='site-toggle'&&typeof msg.enabled==='boolean'){toggle(msg.site,msg.enabled).then(reply,error=>reply({ok:false,error:error.message}));return true}
+  return false
+});

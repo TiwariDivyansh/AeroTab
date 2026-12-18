@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "AeroTab Crystal Glass",
+  "description": "A tactile Aero-inspired browser frame to complement AeroTab.",
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_toolbar": "toolbar.png"
+    },
+    "colors": {
+      "frame": [
+        148,
+        215,
+        230
+      ],
+      "toolbar": [
+        218,
+        243,
+        248
+      ],
+      "tab_text": [
+        15,
+        56,
+        77
+      ],
+      "tab_background_text": [
+        15,
+        56,
+        77
+      ],
+      "bookmark_text": [
+        15,
+        56,
+        77
+      ],
+      "ntp_text": [
+        15,
+        56,
+        77
+      ],
+      "ntp_link": [
+        15,
+        56,
+        77
+      ],
+      "button_background": [
+        218,
+        243,
+        248
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.53,
+        0.32,
+        0.4
+      ]
+    }
+  }
+}

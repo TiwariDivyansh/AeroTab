@@ -11,3 +11,6 @@ $RECYCLE.BIN/
 
 # Node dependencies (if any ever added)
 node_modules/
+
+# Generated local preview
+preview.html
