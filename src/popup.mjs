@@ -43,12 +43,19 @@ chrome.runtime.onMessage.addListener(msg=>{if(msg?.target==='aerotab-audio-ui'&&
 try{
   settings=await store.load();const world=getWorld(settings.theme);
   $('current-world').textContent=world.name;$('current-genre').textContent=world.genre;
-  document.querySelector('.world-preview').style.background=world.file?'linear-gradient(0deg,#173e6499,transparent 65%),url("wallpapers/'+(world.thumb||world.file)+'") center / cover':world.preview;
+  document.querySelector('.world-preview').style.background=world.file?'linear-gradient(0deg,#173e6499,transparent 65%),url("'+(world.thumb||'wallpapers/'+world.file)+'") center / cover':world.preview;
   session={playing:false,soundId:settings.sound,volume:settings.soundVolume};renderAudio();
   const result=await send('audio-session',{command:'status'});if(result.status){session=result.status;renderAudio()}
 }catch(e){$('sound-status').textContent=e.message}
 try{
   [tab]=await chrome.tabs.query({active:true,currentWindow:true});pattern=sitePattern(tab?.url);
   $('site-name').textContent=pattern?new URL(tab.url).hostname:'Not available on this page';
+  $('reader-open').disabled=!pattern;
   config=normalizeLens(await send('lens-status'));renderLens();
 }catch(e){$('lens-status').textContent=e.message}
+
+$('reader-open').onclick=async()=>{
+  $('reader-open').disabled=true;$('reader-status').textContent='Preparing article…';
+  try{await send('reader-open',{tabId:tab?.id});window.close()}
+  catch(e){$('reader-status').textContent=e.message;$('reader-open').disabled=!pattern}
+};

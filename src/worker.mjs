@@ -37,3 +37,10 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
 });
 chrome.runtime.onInstalled.addListener(()=>lens.reconcile().catch(console.error));
 chrome.permissions.onRemoved.addListener(()=>lens.reconcile().catch(console.error));
+import {createReaderController} from './reader.mjs';
+const reader=createReaderController(chrome);
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(sender.id!==chrome.runtime.id||msg?.type!=='reader-open')return false;
+  reader.open(msg.tabId).then(reply,e=>reply({ok:false,error:e.message}));return true;
+});
+chrome.tabs.onRemoved.addListener(id=>reader.close(id).catch(()=>{}));

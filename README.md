@@ -47,6 +47,10 @@ The companion themes are separate packages, not required by the extension. Load 
 
 Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, and select a glass color. In all-site mode, turn off the current site's switch to make an exception. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
 
+### Aero Reader
+
+On an article or other text-heavy page, select **Read this page in Aero** in the toolbar popup. The Reader opens a separate, scenery-backed page with adjustable text size, serif/sans type, light/dark paper, reading progress and the shared ambience control. It extracts visible text only, not the original HTML or hidden content; interactive elements, images, tables and links within the article are not preserved. The original page stays open and accessible. Extracted text stays in temporary browser session storage, is removed when its Reader tab closes, and is never sent to a server. Some webpages do not provide a readable article.
+
 ## Privacy and performance
 
 Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Aero Lens is off by default. Pin the AeroTab toolbar icon to enable the effect on the current website or explicitly grant optional access to all websites. The Lens script does not inspect page content or transmit browsing data; it stores only chosen site origins and appearance preferences. Turn off all-site mode to remove broad access. Individual grants can be managed in the browser extension settings.
@@ -79,6 +83,6 @@ The v2 gallery deliberately prioritizes the original repository's existing artwo
 - Review the visual direction and refine scene collections with community feedback.
 - Audit asset provenance and secure artist permission for a public distributable release.
 - Verify native extension installation, companion themes, weather and website styling across Chromium browsers.
-- Validate shared playback and Aero Lens in live Chromium sessions; expand carefully tested site-specific skins and consider a dedicated distraction-free reading workspace.
+- Validate shared playback and Aero Lens in live Chromium sessions; expand carefully tested site-specific skins and refine the distraction-free reading workspace and verify article extraction on more sites.
 
 Contributions, bug reports, and scene suggestions are welcome.
