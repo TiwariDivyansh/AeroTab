@@ -112,3 +112,30 @@ body.dark .clock-face::after{opacity:.4}
 @media(min-width:851px) and (min-height:711px){.dashboard{padding-inline:3vw}.landing{transform:translateY(-9px)}}
 @media(max-width:850px){.time-line time{font-size:clamp(60px,calc(10vw * var(--clock-scale,1)),125px)}.lower-bar .dock{grid-column:2}.lower-bar .ambient-player{max-width:100%;min-width:0}.lower-bar .world-next{width:56px}}
 @media(max-width:560px){.time-line time{font-size:clamp(48px,calc(16vw * var(--clock-scale,1)),108px)}.dashboard{min-height:360px;padding-block:28px}.lower-bar{display:flex;justify-content:center;flex-wrap:wrap}.lower-bar .dock{flex:0 0 auto;order:3}.lower-bar .ambient-player{max-width:100%;flex:0 1 auto}.lower-bar .world-next{width:53px}.dock-button{min-width:57px}.clock-block{margin-bottom:20px}.crystal-clock{width:clamp(108px,calc(169px * var(--clock-scale,1)),211px)}body[data-compact=true] .lower-bar{justify-content:flex-end}}
+
+/* Keep shortcuts on one line; users can scroll the row on narrow screens. */
+.quick-links{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:5px 3px 9px;max-width:100%}
+.quick-link{flex:0 0 62px;min-width:0;max-width:62px}
+body[data-alignment=center] .quick-links{justify-content:safe center}
+body[data-alignment=right] .quick-links{justify-content:safe flex-end}
+.quick-link:hover .link-gem{transform:translateY(-2px)}
+.preview-essential i{width:26%;height:45%;left:11%;top:7%;background:radial-gradient(circle at 37% 25%,white,#93d9ed);border-radius:50%;border-color:#fff;box-shadow:0 1px 4px #11627c80}
+.preview-essential b{top:60%}
+#bookmark-form{margin-bottom:15px}
+
+/* Each aesthetic has its own material colors, not a generic shared accent. */
+body{--gel-light:#bdf4ff;--gel-mid:#2697be;--gel-deep:#08759a;--gel-edge:#277b99;--rim:#79c5e0;--material:#1b85b2}
+body[data-aesthetic="Frutiger Aqua"]{--gel-light:#b8f7ff;--gel-mid:#1599bc;--gel-deep:#035875;--gel-edge:#237d9a;--rim:#67bad6;--material:#06759e}
+body[data-aesthetic="Frutiger Eco"]{--gel-light:#dcffb3;--gel-mid:#59ad37;--gel-deep:#277a37;--gel-edge:#386b39;--rim:#98d595;--material:#46a34f}
+body[data-aesthetic="Frutiger Zen"]{--gel-light:#daf9e8;--gel-mid:#6eab91;--gel-deep:#397b70;--gel-edge:#467d70;--rim:#a3cdb5;--material:#689f88}
+body[data-aesthetic="Frutiger Metro"]{--gel-light:#f9d7ff;--gel-mid:#b75eb4;--gel-deep:#79478d;--gel-edge:#865186;--rim:#d6abd8;--material:#b46bb8}
+body[data-aesthetic="Dark Aero"]{--gel-light:#a4f6e4;--gel-mid:#259b9d;--gel-deep:#15596e;--gel-edge:#287d87;--rim:#66c6c5;--material:#168e93}
+body[data-aesthetic="Dorfic"]{--gel-light:#d9f3ff;--gel-mid:#7b92c8;--gel-deep:#424e89;--gel-edge:#5065a0;--rim:#a5b6e3;--material:#697cb6}
+.gel,.file-label.gel{border-color:var(--gel-edge);background:linear-gradient(var(--gel-light),color-mix(in srgb,var(--gel-light),var(--gel-mid) 45%) 9%,var(--gel-mid) 47%,var(--gel-deep) 49%,var(--gel-mid) 76%,var(--gel-light));text-shadow:0 1px 2px #043843b0}
+.icon-world,.icon-sound,.sound-disc{background:radial-gradient(circle at 32% 17%,#f2ffff,var(--gel-light) 19%,var(--gel-mid) 48%,var(--gel-deep) 80%,var(--rim))}
+.crystal-clock{background:conic-gradient(from -35deg,#f9ffff,var(--rim) 9%,#f4ffff 20%,var(--gel-edge) 40%,#e4f8f7 54%,var(--gel-deep) 75%,var(--rim) 91%,#fff)}
+.clock-face{background:radial-gradient(ellipse at 35% 26%,#ffffffeb 0%,#f4ffffeb 36%,color-mix(in srgb,var(--rim),white 45%) 73%,var(--rim) 100%)}
+body.dark .clock-face{background:radial-gradient(ellipse at 30% 24%,color-mix(in srgb,var(--gel-mid),#092d42 45%),color-mix(in srgb,var(--gel-deep),#092d42 60%) 62%,#092d42)}
+.second-hand{background:linear-gradient(var(--gel-light),var(--gel-mid))}
+body:not(.dark)[data-aesthetic] .search{background:linear-gradient(#ffffffed,color-mix(in srgb,var(--gel-light),#fff 70%) 45%,color-mix(in srgb,var(--rim),#fff 58%) 46%,#faffffe7)}
+body.dark[data-aesthetic] .search{background:linear-gradient(#bde8f13b,color-mix(in srgb,var(--gel-mid),transparent 67%) 47%,color-mix(in srgb,var(--gel-deep),#061b2b 45%) 49%,color-mix(in srgb,var(--gel-mid),transparent 50%))}

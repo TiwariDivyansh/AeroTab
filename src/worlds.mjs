@@ -20,7 +20,9 @@ export const LEGACY = [
   {id:'dark-aero',name:'Dark glass',genre:'Dark Aero',file:'dark-aero-ultimate.png',dark:true},
   {id:'dorfic-strands',name:'Organic strands',genre:'Dorfic',file:'dorfic-strands.png',dark:true},
   {id:'metro-zune',name:'Metro',genre:'Frutiger Metro',file:'frutiger-metro-zune.png',dark:true}
-].map(w=>({...w,accent:w.dark?'#a6fff2':'#057c99',preview:'url("wallpapers/'+w.file+'") center / cover'}));
+].map(w=>({...w,accent:w.dark?'#a6fff2':'#057c99',thumb:'wallpapers/thumbs/'+w.id+'.jpg',
+  optimized:['aero-tech-globe','aqua-reef','aqua-pool','bliss-4k'].includes(w.id)?'wallpapers/optimized/'+w.id+'.jpg':null,
+  preview:'url("wallpapers/thumbs/'+w.id+'.jpg") center / cover'}));
 export const FEATURED=LEGACY.slice(0,6);
 export const ALL_WORLDS=[...LEGACY,...WORLDS];
 export const getWorld = id => ALL_WORLDS.find(w=>w.id===id)||FEATURED[0];
@@ -131,7 +133,19 @@ export function renderWorld(canvas,world,width,height,scale=1){
 }
 export class Atmosphere {
   constructor(base,layer,custom){this.base=base;this.layer=layer;this.custom=custom;this.world=getWorld();this.motion=true;this.last=0;this.frame=0;this.ripples=[];this.resize=()=>this.draw();window.addEventListener('resize',this.resize);document.addEventListener('visibilitychange',()=>this.sync());this.draw()}
-  set(world,custom=''){this.world=world;this.custom.style.backgroundImage=custom?'url("'+custom+'")':world.file?'url("wallpapers/'+world.file+'")':'';this.draw()}
+  set(world,custom=''){
+    this.world=world;const token=this.imageToken=(this.imageToken||0)+1;
+    this.custom.style.backgroundImage=custom?'url("'+custom+'")':world.thumb?'url("'+world.thumb+'")':'';
+    if(!custom&&world.file){
+      const original='wallpapers/'+world.file;
+      const display=world.optimized&&Math.max(innerWidth,innerHeight)*(devicePixelRatio||1)<=2560?world.optimized:original;
+      const image=new Image();
+      image.onload=()=>{if(token===this.imageToken)this.custom.style.backgroundImage='url("'+image.getAttribute('src')+'")'};
+      image.onerror=()=>{if(image.getAttribute('src')!==original&&token===this.imageToken)image.src=original};
+      image.src=display;
+    }
+    this.draw()
+  }
   draw(){const w=window.innerWidth,h=window.innerHeight,dpr=Math.min(window.devicePixelRatio||1,1.6);this.w=w;this.h=h;this.dpr=dpr;renderWorld(this.base,this.world,w,h,dpr);this.layer.width=Math.round(w*dpr);this.layer.height=Math.round(h*dpr);this.ctx=this.layer.getContext('2d');this.ctx.setTransform(dpr,0,0,dpr,0,0);this.paint(0);this.sync()}
   setMotion(motion){this.motion=motion;this.sync();if(!motion)this.paint(0)}
   ripple(x,y){if(!this.motion)return;this.ripples.push({x,y,t:performance.now()});if(this.ripples.length>8)this.ripples.shift()}

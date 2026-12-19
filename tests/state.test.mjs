@@ -17,6 +17,20 @@ test('every configured existing asset is present',async()=>{
   await Promise.all(LEGACY.map(w=>access(new URL('../wallpapers/'+w.file,import.meta.url))));
   await Promise.all(TRACKS.map(t=>access(new URL('../'+t.file,import.meta.url))));
 });
+test('every artwork has a compact JPEG preview and large originals have smaller display copies',async()=>{
+  let total=0;
+  for(const w of LEGACY){
+    const thumbnail=await readFile(new URL('../'+w.thumb,import.meta.url));
+    assert.equal(thumbnail.subarray(0,2).toString('hex'),'ffd8');total+=thumbnail.length;
+    if(w.optimized){
+      const optimized=await readFile(new URL('../'+w.optimized,import.meta.url));
+      const original=await readFile(new URL('../wallpapers/'+w.file,import.meta.url));
+      assert.equal(optimized.subarray(0,2).toString('hex'),'ffd8');
+      assert.ok(optimized.length<original.length,w.id);
+    }
+  }
+  assert.ok(total<300000);
+});
 test('a fresh install contains no imposed links or optional widgets',()=>{
   const fresh=normalize();assert.deepEqual(fresh.bookmarks,[]);
   assert.equal(fresh.layout.weather,false);assert.equal(fresh.layout.focus,false);assert.equal(fresh.layout.sound,false);

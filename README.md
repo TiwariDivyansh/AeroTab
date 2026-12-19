@@ -6,8 +6,10 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 
 ## What is different in v2?
 
-- An artwork-first new tab: curated classic Aero imagery, glass controls, a large clock, search, and personal quick links.
-- Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds, spanning Aero, Aqua, Eco, Zen, Metro, and dark aesthetics.
+- An artwork-first new tab: curated classic Aero imagery, glass controls, a crystal analog or digital clock, and search. Fresh installations contain no preinstalled shortcuts.
+- Three layout presets (Essentials, Aero Desktop and Scenery), individual display controls, adjustable clock size, content alignment, and background tint.
+- Add, edit, reorder, hide or remove quick links. Presets do not delete your personal data.
+- Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds. Filter by aesthetic and choose image fit and alignment; each aesthetic changes the color of the glass materials too.
 - Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
 - Five locally synthesized ambient soundscapes, the original collection of music, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
@@ -46,6 +48,8 @@ The companion themes are separate packages, not required by the extension. Load 
 Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Google and YouTube styling is opt-in, and the extension does not request access to all websites.
 
 The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in and plays while its new-tab page remains open. The user-provided audio file is not uploaded and must be selected again in a new tab.
+
+Gallery thumbnails are low-resolution local copies of the existing art; larger originals also have efficient 2560-pixel display copies for typical screens. Original files remain available for high-resolution displays. To regenerate these on Windows, run `./generate-thumbnails.ps1` from the repository folder.
 
 ## Development
 
