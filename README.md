@@ -65,7 +65,12 @@ Gallery thumbnails are low-resolution local copies of the existing art; larger o
 npm test
 npm run preview
 npm run themes
+npm run icons
+# optional Windows browser smoke test (installed Microsoft Edge, Node 22+)
+npm run test:browser
 ```
+
+The optional browser smoke test creates a temporary Edge profile and extension copy, adding a loopback-only permission to a synthetic article fixture. It checks actual new-tab rendering, Lens injection, world synchronization, Reader extraction, audio persistence and the toolbar. It does not alter your browser or test the native permission prompt. Set `AERO_QA_SCREENSHOT_DIR` to capture local screenshots.
 
 - `src/worlds.mjs`: scene catalog, procedural art, and atmospheric effects
 - `src/aero.css`: visual system, layout and responsive design

@@ -1,0 +1,124 @@
+/* Optional real-browser smoke test. Uses a disposable Edge profile and a temporary
+   copy of the extension granted access ONLY to a synthetic loopback article.
+   The real manifest, browser profile, and website permissions are never modified. */
+import {spawn} from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import http from 'node:http';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const edge=process.env.EDGE_PATH||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const base=process.platform==='win32'?path.join(os.homedir(),'AppData','Local','Temp'):os.tmpdir();
+const cleanupRoot=await fs.mkdtemp(path.join(base,'AeroTab-QA-'));
+const profile=path.join(cleanupRoot,'profile'),ext=path.join(cleanupRoot,'extension');
+let browser,child,server;const sockets=[];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,label,ms=12000){const end=Date.now()+ms;let last;while(Date.now()<end){try{const v=await fn();if(v)return v}catch(e){last=e}await delay(200)}throw Error(label+(last?': '+last.message:''))}
+function connect(url){
+  return new Promise((resolve,reject)=>{
+    const ws=new WebSocket(url);let id=0;const pending=new Map();sockets.push(ws);
+    ws.addEventListener('error',reject,{once:true});
+    ws.addEventListener('message',e=>{const data=JSON.parse(e.data),p=pending.get(data.id);if(!p)return;pending.delete(data.id);clearTimeout(p.timer);if(data.error)p.reject(Error(data.error.message));else p.resolve(data.result)});
+    ws.addEventListener('open',()=>resolve({send(method,params={},ms=10000){
+      return new Promise((res,rej)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);rej(Error('Timed out: '+method))},ms);pending.set(key,{resolve:res,reject:rej,timer});ws.send(JSON.stringify({id:key,method,params}))})
+    }}),{once:true})
+  })
+}
+async function evaluate(target,expression,userGesture=false){
+  const r=await target.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture},15000);
+  if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+  return r.result?.value;
+}
+const send=(target,msg)=>evaluate(target,'chrome.runtime.sendMessage('+JSON.stringify(msg)+')',true);
+try{
+  await fs.mkdir(ext);
+  for(const item of ['src','content-scripts','icons','wallpapers','sounds','manifest.json','audio-host.html','newtab.html','popup.html','reader.html'])await fs.cp(path.join(repo,item),path.join(ext,item),{recursive:true});
+  const manifestPath=path.join(ext,'manifest.json'),manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));
+  manifest.host_permissions.push('http://127.0.0.1/*');
+  await fs.writeFile(manifestPath,JSON.stringify(manifest));
+  server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><title>Aero Reader Smoke Test</title><header>Sample website</header><main><article><h1>A garden of the future</h1><p>'+'A clear blue sky and an optimistic green landscape. '.repeat(13)+'</p><h2>Clean water</h2><p>'+'Crystal clear water and a quiet place to read. '.repeat(9)+'</p><nav><p>Navigation only</p></nav><p hidden>Hidden test text</p></article><button>Sample control</button></main>')});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const fixture='http://127.0.0.1:'+server.address().port+'/article';
+  child=spawn(edge,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--mute-audio','--window-size=1440,900','--remote-debugging-port=0','--user-data-dir='+profile,'--load-extension='+ext,'about:blank'],{windowsHide:true,stdio:'ignore'});
+  child.on('error',()=>{});
+  const port=await until(async()=>Number((await fs.readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split(/\r?\n/)[0]),'Edge did not start',20000);
+  const endpoint='http://127.0.0.1:'+port;
+  const version=await (await fetch(endpoint+'/json/version')).json();browser=await connect(version.webSocketDebuggerUrl);
+  const targets=async()=>await (await fetch(endpoint+'/json/list')).json();
+  const worker=await until(async()=>(await targets()).find(t=>t.type==='service_worker'&&t.url.endsWith('/src/worker.mjs')),'AeroTab worker not loaded');
+  const origin=new URL(worker.url).origin==='null'?worker.url.split('/src/')[0]:new URL(worker.url).origin;
+  async function page(url){
+    const {targetId}=await browser.send('Target.createTarget',{url});
+    const target=await until(async()=>(await targets()).find(t=>t.id===targetId&&t.webSocketDebuggerUrl),'Page target not found');
+    const c=await connect(target.webSocketDebuggerUrl);
+    await until(()=>evaluate(c,'document.readyState==="complete"'),'Page did not load');
+    return {id:targetId,c};
+  }
+  async function screenshot(c,name){
+    if(!process.env.AERO_QA_SCREENSHOT_DIR)return;
+    const dir=path.resolve(process.env.AERO_QA_SCREENSHOT_DIR);await fs.mkdir(dir,{recursive:true});
+    const shot=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await fs.writeFile(path.join(dir,name+'.png'),Buffer.from(shot.data,'base64'));
+  }
+  const home=await page(origin+'/newtab.html');
+  await until(()=>evaluate(home.c,'Boolean(document.querySelector("#search-form") || document.querySelector("#search-input"))'),'New tab did not render');
+  assert.equal(await evaluate(home.c,'chrome.runtime.getManifest().name'),manifest.name);
+  await delay(350);
+  await screenshot(home.c,'newtab');
+  console.log('PASS: real extension loaded; new-tab page rendered');
+  const web=await page(fixture);
+  const tabId=await evaluate(home.c,'chrome.tabs.query({}).then(t=>t.find(x=>x.url==='+JSON.stringify(fixture)+')?.id)');
+  assert.ok(Number.isInteger(tabId),'Fixture tab ID missing');
+  const l=await send(home.c,{type:'lens-change',action:'site',value:true,tabId});
+  assert.ok(l.sites.includes('http://127.0.0.1/*'),JSON.stringify(l));
+  await until(()=>evaluate(web.c,'document.documentElement.getAttribute("data-aerotab-lens")==="crystal"'),'Lens was not injected');
+  const style=await send(home.c,{type:'lens-change',action:'style',value:'glass'});
+  assert.equal(style.style,'glass');
+  await evaluate(home.c,'chrome.storage.local.set({"aerotab.v2.theme":"eco-arcology"})');
+  await until(()=>evaluate(web.c,'document.documentElement.dataset.aerotabLens==="eco"&&document.documentElement.dataset.aerotabStyle==="glass"'),'Lens did not follow world');
+  assert.equal(await evaluate(web.c,'getComputedStyle(document.querySelector("#aerotab-lens-frame")).pointerEvents'),'none');
+  assert.notEqual(await evaluate(web.c,'getComputedStyle(document.querySelector("button")).boxShadow'),'none');
+  await screenshot(web.c,'lens');
+  console.log('PASS: live website injection, glass mode, and world sync');
+  const reader=await send(home.c,{type:'reader-open',tabId});assert.ok(reader.ok,JSON.stringify(reader));
+  const readerTarget=await until(async()=>(await targets()).find(t=>t.url.startsWith(origin+'/reader.html?id=')),'Reader tab not opened');
+  const reading=await connect(readerTarget.webSocketDebuggerUrl);
+  await until(()=>evaluate(reading,'document.getElementById("title")?.textContent==="A garden of the future"'),'Reader failed to extract article');
+  assert.equal(await evaluate(reading,'document.getElementById("article").innerText.includes("Hidden test text")'),false);
+  assert.equal(await evaluate(reading,'document.getElementById("article").innerText.includes("Navigation only")'),false);
+  console.log('PASS: real reader extracted visible article, excluded hidden text/navigation');
+  const started=await send(home.c,{type:'audio-session',command:'play',soundId:'rain',volume:.15});
+  assert.equal(started.status?.playing,true,JSON.stringify(started));
+  await browser.send('Target.closeTarget',{targetId:home.id});
+  await delay(800);
+  const status=await send(reading,{type:'audio-session',command:'status'});
+  assert.equal(status.status?.playing,true,JSON.stringify(status));
+  await send(reading,{type:'audio-session',command:'pause'});
+  console.log('PASS: ambient sound survived closing its initiating tab');
+  await screenshot(reading,'reader');
+  const popup=await page(origin+'/popup.html');
+  await popup.c.send('Emulation.setDeviceMetricsOverride',{width:344,height:600,deviceScaleFactor:1,mobile:false});
+  await until(()=>evaluate(popup.c,'!document.querySelector("#lens-style").disabled'),'Toolbar did not load');
+  assert.equal(await evaluate(popup.c,'document.querySelector("#lens-style").value'),'glass');
+  assert.equal(await evaluate(popup.c,'document.querySelector("#lens-palette").value'),'world');
+  assert.ok(await evaluate(popup.c,'document.querySelector(".world-preview").style.background.includes("thumbs/eco-arcology.jpg")'),'Toolbar thumbnail missing');
+  assert.ok(await evaluate(popup.c,'document.body.scrollHeight<=600'),'Toolbar overflows its expected height');
+  await screenshot(popup.c,'popup');
+  console.log('PASS: toolbar renders current world and glass settings');
+  if(process.env.AERO_QA_SCREENSHOT){
+    const shot=await reading.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await fs.writeFile(process.env.AERO_QA_SCREENSHOT,Buffer.from(shot.data,'base64'));
+    console.log('Reader screenshot saved');
+  }
+}finally{
+  if(browser)try{await browser.send('Browser.close',{},2500)}catch{}
+  for(const ws of sockets)try{ws.close()}catch{}
+  if(child&&!child.killed)try{child.kill()}catch{}
+  if(server)server.close();
+  await delay(500);
+  // Only remove the exact directory this test created, never a real browser profile.
+  const resolved=path.resolve(cleanupRoot),expected=path.resolve(base);
+  if(path.dirname(resolved)===expected&&path.basename(resolved).startsWith('AeroTab-QA-'))await fs.rm(resolved,{recursive:true,force:true,maxRetries:2,retryDelay:150}).catch(()=>{});
+}

@@ -5,9 +5,11 @@
   "description": "Frutiger Aero-inspired browser ambience and new tab",
   "scripts": {
     "test": "node --test",
+    "test:browser": "node scripts/smoke-edge.mjs",
     "dev": "node serve.mjs",
     "preview": "node preview.mjs",
-    "themes": "node generate-themes.mjs"
+    "themes": "node generate-themes.mjs",
+    "icons": "node generate-icons.mjs"
   },
   "engines": { "node": ">=20" }
 }
