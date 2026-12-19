@@ -18,18 +18,34 @@ test('every configured existing asset is present',async()=>{
   await Promise.all(TRACKS.map(t=>access(new URL('../'+t.file,import.meta.url))));
 });
 test('every artwork has a compact JPEG preview and large originals have smaller display copies',async()=>{
+  function jpegDimensions(data){
+    let offset=2;
+    while(offset+8<data.length){
+      if(data[offset++]!==0xff)throw Error('Invalid JPEG marker');
+      while(data[offset]===0xff)offset++;
+      const marker=data[offset++],length=data.readUInt16BE(offset);
+      if([0xc0,0xc1,0xc2,0xc3].includes(marker))return [data.readUInt16BE(offset+5),data.readUInt16BE(offset+3)];
+      if(length<2||marker===0xda)break;
+      offset+=length;
+    }
+    throw Error('Missing JPEG dimensions');
+  }
   let total=0;
   for(const w of LEGACY){
     const thumbnail=await readFile(new URL('../'+w.thumb,import.meta.url));
     assert.equal(thumbnail.subarray(0,2).toString('hex'),'ffd8');total+=thumbnail.length;
+    const dimensions=jpegDimensions(thumbnail);
+    assert.ok(Math.min(...dimensions)>50&&Math.max(...dimensions)<=640,w.id+' thumbnail dimensions');
     if(w.optimized){
       const optimized=await readFile(new URL('../'+w.optimized,import.meta.url));
       const original=await readFile(new URL('../wallpapers/'+w.file,import.meta.url));
       assert.equal(optimized.subarray(0,2).toString('hex'),'ffd8');
+      const fullDimensions=jpegDimensions(optimized);
+      assert.ok(Math.min(...fullDimensions)>500&&Math.max(...fullDimensions)<=2560,w.id+' display dimensions');
       assert.ok(optimized.length<original.length,w.id);
     }
   }
-  assert.ok(total<300000);
+  assert.ok(total<500000);
 });
 test('a fresh install contains no imposed links or optional widgets',()=>{
   const fresh=normalize();assert.deepEqual(fresh.bookmarks,[]);

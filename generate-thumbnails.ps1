@@ -10,7 +10,7 @@ $catalog = node --input-type=module -e "import {LEGACY} from './src/worlds.mjs';
 if ($LASTEXITCODE -ne 0) { throw 'Could not read the artwork catalog.' }
 $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 function Save-Resized($image, [string]$path, [int]$maxEdge, [long]$quality) {
-    $scale = [Math]::Min(1, [double]$maxEdge / [Math]::Max($image.Width, $image.Height))
+    $scale = [Math]::Min(1.0, [double]$maxEdge / [Math]::Max($image.Width, $image.Height))
     $bitmap = [System.Drawing.Bitmap]::new([int][Math]::Max(1,[Math]::Round($image.Width*$scale)), [int][Math]::Max(1,[Math]::Round($image.Height*$scale)))
     $parameters = [System.Drawing.Imaging.EncoderParameters]::new(1)
     $parameters.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, $quality)
