@@ -14,7 +14,7 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - Five locally synthesized ambient soundscapes, the original collection of music, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
 - Two standalone browser appearance themes: Crystal Glass and Midnight Aurora.
-- Aero Lens: an optional glass frame and accent color on individual websites or all ordinary web pages, with per-site exceptions. Deeper Google and YouTube skins are also available.
+- Aero Lens: optional ambient website styling with soft halo or Aero glass finishes, seven palettes that can automatically match your chosen world, and per-site exceptions. Deeper Google and YouTube skins are also available.
 
 No account, analytics, build framework, or runtime dependencies. Existing settings are migrated where possible.
 
@@ -45,7 +45,7 @@ The companion themes are separate packages, not required by the extension. Load 
 
 ## Browse with AeroTab
 
-Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, and select a glass color. In all-site mode, turn off the current site's switch to make an exception. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
+Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, choose a glass finish, and select a glass color or let Aero Lens match your world automatically. The stronger glass finish adds specular edges to supported native controls and header surfaces without replacing site colors, layouts, or interaction. In all-site mode, turn off the current site's switch to make an exception. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
 
 ### Aero Reader
 

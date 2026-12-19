@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ALL_WEB_ORIGINS,sitePattern,normalizeLens,changeLens,lensEnabled} from '../src/lens.mjs';
+import {ALL_WEB_ORIGINS,LENS_KEY,WORLD_KEY,sitePattern,normalizeLens,changeLens,lensEnabled,resolveLens,worldLensColor} from '../src/lens.mjs';
 import {createLensController} from '../src/lens-controller.mjs';
 import {createAudioController} from '../src/audio-controller.mjs';
 
@@ -30,7 +30,7 @@ test('Lens controller requires permissions, registers exact sites, and removes i
   granted.add('https://example.com/*');
   await lens.change(action);
   assert.deepEqual(registered[0].matches,['https://example.com/*']);assert.equal(injected,1);
-  await lens.change({...action,value:false});assert.equal(registered.length,0);
+  await lens.change({...action,value:false});assert.equal(registered.length,0);assert.ok(!granted.has('https://example.com/*'));
   await assert.rejects(lens.change({action:'global',value:true}),/Permission/);
   ALL_WEB_ORIGINS.forEach(p=>granted.add(p));await lens.change({action:'global',value:true});
   assert.deepEqual(registered[0].matches,ALL_WEB_ORIGINS);
@@ -47,4 +47,41 @@ test('audio controller creates only one host, and only on explicit play',async()
   await Promise.all([audio.command({command:'play'}),audio.command({command:'play'})]);
   assert.equal(created,1);await audio.command({command:'pause'});
   assert.deepEqual(commands,['play','play','pause']);
+});
+
+test('Aero Lens follows the world and preserves an explicit palette and finish',()=>{
+  const c=resolveLens({},'eco-arcology');
+  assert.equal(c.palette,'world');assert.equal(c.resolvedPalette,'eco');assert.equal(c.style,'halo');
+  assert.equal(worldLensColor('vista-aurora'),'aurora');
+  assert.equal(worldLensColor('metro-zune'),'metro');
+  const custom=resolveLens(changeLens(changeLens(c,'palette',null,'aqua'),'style',null,'glass'),'eco-arcology');
+  assert.equal(custom.resolvedPalette,'aqua');assert.equal(custom.style,'glass');
+  assert.equal(resolveLens(custom,'dark-aero').resolvedPalette,'aqua');
+  assert.throws(()=>changeLens(custom,'style',null,'unknown'),/Unknown glass/);
+});
+
+test('Appearance changes and world switching do not use tab permissions',async()=>{
+  let data={[WORLD_KEY]:'aero-tech-globe'},writes=0;
+  const api={storage:{local:{get:async()=>data,set:async value=>{Object.assign(data,value);writes++}}}};
+  const lens=createLensController(api);
+  const result=await lens.change({action:'style',value:'glass'});
+  assert.equal(result.style,'glass');assert.equal(result.resolvedPalette,'crystal');
+  data[WORLD_KEY]='aqua-pool';await lens.refreshWorld();
+  assert.equal(data[LENS_KEY].resolvedPalette,'aqua');
+  await lens.change({action:'palette',value:'zen'});
+  data[WORLD_KEY]='eco-arcology';const before=writes;await lens.refreshWorld();
+  assert.equal(writes,before);assert.equal(data[LENS_KEY].resolvedPalette,'zen');
+});
+
+test('Disabling Lens retains a host grant shared with another active skin',async()=>{
+  const p='https://www.youtube.com/*';
+  let data={[LENS_KEY]:{sites:[p]}},registered=[{id:'aerotab-lens',matches:[p]},{id:'aerotab-youtube',matches:[p]}],removed=[];
+  const api={
+    storage:{local:{get:async()=>data,set:async v=>Object.assign(data,v)}},
+    tabs:{get:async()=>({id:1,url:'https://www.youtube.com/watch?v=1'})},
+    permissions:{contains:async({origins})=>origins.length===1&&origins[0]===p,remove:async({origins})=>removed.push(...origins)},
+    scripting:{getRegisteredContentScripts:async filter=>filter?registered.filter(s=>filter.ids.includes(s.id)):registered,unregisterContentScripts:async({ids})=>{registered=registered.filter(s=>!ids.includes(s.id))}}
+  };
+  await createLensController(api).change({action:'site',value:false,tabId:1});
+  assert.equal(registered.length,1);assert.equal(registered[0].id,'aerotab-youtube');assert.deepEqual(removed,[]);
 });

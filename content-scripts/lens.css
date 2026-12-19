@@ -1,8 +1,12 @@
-/* Deliberately non-interactive: no selectors hide content, move layout, or capture clicks. */
+/* No layout, text color, media visibility, hit testing or site interaction is changed. */
+@media screen and (forced-colors:none){
 html[data-aerotab-lens="crystal"]{--aerotab-lens-rgb:48,164,210;--aerotab-lens-glow:201,248,255}
 html[data-aerotab-lens="aqua"]{--aerotab-lens-rgb:0,151,183;--aerotab-lens-glow:160,249,246}
 html[data-aerotab-lens="eco"]{--aerotab-lens-rgb:81,155,64;--aerotab-lens-glow:220,255,171}
 html[data-aerotab-lens="aurora"]{--aerotab-lens-rgb:96,106,200;--aerotab-lens-glow:194,230,255}
+html[data-aerotab-lens="metro"]{--aerotab-lens-rgb:207,76,158;--aerotab-lens-glow:255,214,239}
+html[data-aerotab-lens="zen"]{--aerotab-lens-rgb:65,147,134;--aerotab-lens-glow:239,255,229}
+html[data-aerotab-lens="dorfic"]{--aerotab-lens-rgb:90,99,194;--aerotab-lens-glow:223,219,255}
 html[data-aerotab-lens] #aerotab-lens-frame{
   display:block!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
   margin:0!important;padding:0!important;border:0!important;z-index:2147483647!important;
@@ -10,8 +14,22 @@ html[data-aerotab-lens] #aerotab-lens-frame{
   background:linear-gradient(145deg,rgba(var(--aerotab-lens-glow),.085),transparent 22%,transparent 78%,rgba(var(--aerotab-lens-rgb),.09))!important;
   box-shadow:inset 0 1px 0 rgba(var(--aerotab-lens-glow),.75),inset 0 0 1px 1px rgba(var(--aerotab-lens-rgb),.48),inset 0 0 16px rgba(var(--aerotab-lens-rgb),.15)!important;
 }
+html[data-aerotab-lens][data-aerotab-style="glass"] #aerotab-lens-frame{
+  background:linear-gradient(180deg,rgba(var(--aerotab-lens-glow),.60) 0,rgba(var(--aerotab-lens-glow),.25) 2px,rgba(var(--aerotab-lens-rgb),.15) 6px,transparent 25px),
+    linear-gradient(0deg,rgba(var(--aerotab-lens-rgb),.26) 0,rgba(var(--aerotab-lens-glow),.16) 3px,transparent 27px),
+    radial-gradient(ellipse at top left,rgba(var(--aerotab-lens-glow),.22),transparent 28%),
+    radial-gradient(ellipse at bottom right,rgba(var(--aerotab-lens-rgb),.16),transparent 30%)!important;
+  box-shadow:inset 0 0 0 1px rgba(var(--aerotab-lens-glow),.92),inset 0 0 0 3px rgba(var(--aerotab-lens-rgb),.36),inset 0 0 30px rgba(var(--aerotab-lens-rgb),.21)!important;
+}
 html[data-aerotab-lens]{scrollbar-color:rgb(var(--aerotab-lens-rgb)) transparent}
-html[data-aerotab-lens] :focus-visible{outline-color:rgb(var(--aerotab-lens-rgb))}
-html[data-aerotab-lens] :where(input,textarea,select):focus-visible{box-shadow:0 0 0 2px rgba(var(--aerotab-lens-rgb),.25)}
-@media print{html[data-aerotab-lens] #aerotab-lens-frame{display:none!important}}
+/* Glass is explicitly selected. Preserve site's own fill, text, icons and focus outlines. */
+html[data-aerotab-lens][data-aerotab-style="glass"] :where(button:not([aria-label]):not([aria-expanded]):not([role]),input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled){
+  border-radius:8px;
+  box-shadow:inset 0 1px 0 rgba(var(--aerotab-lens-glow),.72),inset 0 -2px 6px rgba(var(--aerotab-lens-rgb),.18),0 1px 4px rgba(var(--aerotab-lens-rgb),.22);
+}
+html[data-aerotab-lens][data-aerotab-style="glass"] :where(header[role="banner"],body>header,nav[aria-label]){
+  box-shadow:inset 0 1px 0 rgba(var(--aerotab-lens-glow),.45),inset 0 -1px 0 rgba(var(--aerotab-lens-rgb),.32),0 2px 8px rgba(var(--aerotab-lens-rgb),.12);
+}
 html[data-aerotab-lens]:has(:fullscreen) #aerotab-lens-frame{display:none!important}
+}
+@media print,(forced-colors:active){html[data-aerotab-lens] #aerotab-lens-frame{display:none!important}}

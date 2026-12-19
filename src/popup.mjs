@@ -7,11 +7,14 @@ const open=panel=>chrome.tabs.create({url:chrome.runtime.getURL('newtab.html')+(
 $('new-tab').onclick=()=>open();
 document.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>open(button.dataset.panel));
 let config=normalizeLens(),tab,pattern,settings,session={playing:false,soundId:'clear-skies',volume:.35};
+const swatches={crystal:'#30a4d2',aqua:'#0097b7',eco:'#519b40',aurora:'#606ac8',metro:'#cf4c9e',zen:'#419386',dorfic:'#5a63c2'};
 const send=async(type,msg={})=>{const response=await chrome.runtime.sendMessage({type,...msg});if(response?.error)throw Error(response.error);return response};
 function renderLens(){
   $('lens-site').checked=lensEnabled(config,pattern);$('lens-site').disabled=!pattern;
   $('lens-global').checked=config.global;$('lens-global').disabled=false;
   $('lens-palette').value=config.palette;$('lens-palette').disabled=false;
+  $('lens-style').value=config.style;$('lens-style').disabled=false;
+  $('palette-swatch').style.background='linear-gradient(#f4ffff,'+(swatches[config.resolvedPalette]||swatches.crystal)+')';
 }
 function renderAudio(){
   $('sound-title').textContent=getSound(session.soundId).name;
@@ -20,17 +23,18 @@ function renderAudio(){
   $('session-volume').value=session.volume;$('session-volume').disabled=false;
 }
 async function change(action,value){
-  const controls=['lens-site','lens-global','lens-palette'];controls.forEach(id=>$(id).disabled=true);
+  const controls=['lens-site','lens-global','lens-palette','lens-style'];controls.forEach(id=>$(id).disabled=true);
   try{
     const origins=action==='global'&&value?ALL_WEB_ORIGINS:action==='site'&&value&&!config.global&&pattern?[pattern]:null;
     if(origins&&!await chrome.permissions.request({origins}))throw Error('Site access was not granted.');
     config=normalizeLens(await send('lens-change',{action,value,tabId:tab?.id}));
-    $('lens-status').textContent='Refresh other open pages to apply the change.';
+    $('lens-status').textContent=['palette','style'].includes(action)?'Appearance updated.':'Refresh other open pages to apply the change.';
   }catch(e){$('lens-status').textContent=e.message}finally{renderLens()}
 }
 $('lens-site').onchange=e=>change('site',e.target.checked);
 $('lens-global').onchange=e=>change('global',e.target.checked);
 $('lens-palette').onchange=e=>change('palette',e.target.value);
+$('lens-style').onchange=e=>change('style',e.target.value);
 $('audio-toggle').onclick=async()=>{
   $('audio-toggle').disabled=true;
   try{const result=await send('audio-session',{command:session.playing?'pause':'play',soundId:session.soundId,volume:session.volume});session=result.status||{...session,playing:false};renderAudio()}catch(e){renderAudio();$('sound-status').textContent=e.message}

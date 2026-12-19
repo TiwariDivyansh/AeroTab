@@ -1,8 +1,8 @@
-import {ALL_WEB_ORIGINS,LENS_KEY,normalizeLens,changeLens,lensEnabled,sitePattern} from './lens.mjs';
+import {ALL_WEB_ORIGINS,LENS_KEY,WORLD_KEY,resolveLens,normalizeLens,changeLens,lensEnabled,sitePattern} from './lens.mjs';
 const ids=['aerotab-lens'];
 export function createLensController(api){
   let queue=Promise.resolve();
-  async function read(){return normalizeLens((await api.storage.local.get(LENS_KEY))[LENS_KEY])}
+  async function read(){const data=await api.storage.local.get([LENS_KEY,WORLD_KEY]);return resolveLens(data[LENS_KEY],data[WORLD_KEY])}
   async function reconcile(config){
     if(config.global&&!await api.permissions.contains({origins:ALL_WEB_ORIGINS}))config.global=false;
     const allowed=[];
@@ -18,18 +18,37 @@ export function createLensController(api){
     return config;
   }
   async function update(msg){
-    const old=await read(),tab=Number.isInteger(msg.tabId)?await api.tabs.get(msg.tabId).catch(()=>null):null,pattern=sitePattern(tab?.url);
+    const old=await read(),appearance=['palette','style'].includes(msg.action);
+    // Appearance-only changes need no tab access or content script registration.
+    if(appearance){
+      const data=await api.storage.local.get(WORLD_KEY);
+      const config=resolveLens(changeLens(old,msg.action,null,msg.value),data[WORLD_KEY]);
+      await api.storage.local.set({[LENS_KEY]:config});return config;
+    }
+    const tab=Number.isInteger(msg.tabId)?await api.tabs.get(msg.tabId).catch(()=>null):null,pattern=sitePattern(tab?.url);
     if(msg.action==='global'&&msg.value===true&&!await api.permissions.contains({origins:ALL_WEB_ORIGINS}))throw Error('Permission is required for all-site styling.');
     if(msg.action==='site'&&msg.value===true&&(!pattern||!await api.permissions.contains({origins:[pattern]})))throw Error('Website permission is required.');
     const next=changeLens(old,msg.action,pattern,msg.value);
     if(msg.action==='global'&&!next.global&&old.global)await api.permissions.remove({origins:ALL_WEB_ORIGINS});
-    if(msg.action==='site'&&!next.global&&msg.value===false&&pattern&&!old.global&&!old.sites.includes(pattern))return old;
+    if(msg.action==='site'&&!next.global&&msg.value===false&&pattern){
+      // Keep access if the same exact host is used by an explicitly enabled deeper skin.
+      const scripts=await api.scripting.getRegisteredContentScripts();
+      const used=scripts.some(s=>s.id!==ids[0]&&s.matches?.includes(pattern));
+      const broad=await api.permissions.contains({origins:ALL_WEB_ORIGINS});
+      if(!used&&!broad)await api.permissions.remove({origins:[pattern]});
+    }
     const config=await reconcile(next);
-    if(tab&&lensEnabled(config,pattern)&&msg.action!=='palette'){
+    if(tab&&lensEnabled(config,pattern)&&msg.value===true){
       try{await api.scripting.insertCSS({target:{tabId:tab.id},files:['content-scripts/lens.css']});await api.scripting.executeScript({target:{tabId:tab.id},files:['content-scripts/lens.js']})}catch{}
     }
     return config;
   }
   function serial(fn){const result=queue.then(fn);queue=result.catch(()=>{});return result}
-  return {status:read,change:msg=>serial(()=>update(msg)),reconcile:()=>serial(async()=>reconcile(await read()))}
+  return {status:read,change:msg=>serial(()=>update(msg)),reconcile:()=>serial(async()=>reconcile(await read())),
+    refreshWorld:()=>serial(async()=>{
+      const data=await api.storage.local.get([WORLD_KEY,LENS_KEY]);
+      const old=normalizeLens(data[LENS_KEY]),next=resolveLens(old,data[WORLD_KEY]);
+      if(old.resolvedPalette!==next.resolvedPalette)await api.storage.local.set({[LENS_KEY]:next});
+      return next;
+    })}
 }

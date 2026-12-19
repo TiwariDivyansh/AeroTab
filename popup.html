@@ -1,9 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>AeroTab</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="src/popup.css"><script type="module" src="src/popup.mjs"></script></head>
+<html lang="en">
+<head><meta charset="utf-8"><title>AeroTab</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="src/popup.css"><script type="module" src="src/popup.mjs"></script></head>
 <body>
-<header><img src="icons/icon-48.png" alt=""><div><h1>AeroTab</h1><p>A brighter web</p></div></header>
-<div class="world-preview"><strong id="current-world">Tech optimism</strong><span id="current-genre">Frutiger Aero</span></div>
-<button class="primary reader-button" id="reader-open" disabled>Read this page in Aero</button><p id="reader-status" role="status"></p><section class="control"><h2>Ambient session</h2><div class="control-line"><div><strong id="sound-title">Clear skies</strong><small id="sound-status">Paused</small></div><button class="mini" id="audio-toggle" disabled>Play</button></div><label class="volume-line">Volume <input id="session-volume" type="range" min="0" max="1" step=".01" disabled></label></section>
-<section class="control"><h2>Aero Lens</h2><p>A soft glass finish on the pages you browse.</p><label class="control-line"><span>Style this site<small id="site-name">Checking tab...</small></span><input type="checkbox" class="switch" id="lens-site" disabled></label><label class="control-line"><span>Style all websites<small>Requires optional site access</small></span><input type="checkbox" class="switch" id="lens-global" disabled></label><label class="control-line"><span>Glass color</span><select id="lens-palette" disabled><option value="crystal">Crystal blue</option><option value="aqua">Aqua</option><option value="eco">Fresh green</option><option value="aurora">Aurora</option></select></label><p role="status" id="lens-status"></p></section>
-<button class="primary" id="new-tab">Open AeroTab</button><div class="actions"><button data-panel="worlds">Worlds</button><button data-panel="sound">Sound</button><button data-panel="settings">Settings</button></div>
+<header><img src="icons/icon-48.png" alt=""><h1>AeroTab</h1><button class="mini" id="new-tab">New tab ↗</button></header>
+<div class="world-preview"><div><strong id="current-world">Tech optimism</strong><span id="current-genre">Frutiger Aero</span></div><button data-panel="worlds" class="scene-button">Change world</button></div>
+<button class="primary reader-button" id="reader-open" disabled>Read this page in Aero</button>
+<p id="reader-status" role="status"></p>
+<section class="control">
+  <h2>Ambient session</h2>
+  <div class="control-line audio-row"><div class="audio-disc" aria-hidden="true">♫</div><div class="track"><strong id="sound-title">Clear skies</strong><small id="sound-status">Paused</small></div><button class="mini" id="audio-toggle" disabled>Play</button></div>
+  <label class="volume-line" for="session-volume">Volume <input id="session-volume" type="range" min="0" max="1" step=".01" disabled></label>
+</section>
+<section class="control">
+  <h2>Aero Lens</h2>
+  <label class="control-line"><span>Style this site<small id="site-name">Checking tab…</small></span><input type="checkbox" class="switch" id="lens-site" disabled></label>
+  <label class="control-line"><span>Style all websites<small>Requires optional site access</small></span><input type="checkbox" class="switch" id="lens-global" disabled></label>
+  <div class="appearance">
+    <label class="appearance-field"><span>Finish</span><select id="lens-style" disabled><option value="halo">Soft halo</option><option value="glass">Aero glass</option></select></label>
+    <label class="appearance-field"><span>Glass color <i id="palette-swatch" aria-hidden="true"></i></span><select id="lens-palette" disabled><option value="world">Match my world</option><option value="crystal">Crystal blue</option><option value="aqua">Aqua</option><option value="eco">Fresh green</option><option value="aurora">Aurora</option><option value="metro">Metro pink</option><option value="zen">Zen green</option><option value="dorfic">Dorfic violet</option></select></label>
+  </div>
+  <p role="status" id="lens-status"></p>
+</section>
+<div class="actions"><button data-panel="sound">Sound library</button><button data-panel="settings">Settings</button></div>
 </body></html>

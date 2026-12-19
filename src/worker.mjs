@@ -16,7 +16,7 @@ async function toggle(site,enabled){
     if(!registered.length)await chrome.scripting.registerContentScripts([{id:ids[0],matches:siteOrigins[site],css:['content-scripts/'+site+'.css'],runAt:'document_idle',persistAcrossSessions:true}]);
   }else{
     if(registered.length)await chrome.scripting.unregisterContentScripts({ids});
-    await chrome.permissions.remove({origins:siteOrigins[site]});
+    const config=await lens.status();const unused=siteOrigins[site].filter(origin=>!lensEnabled(config,origin));if(unused.length&&!config.global)await chrome.permissions.remove({origins:unused});
   }
   return {ok:true}
 }
@@ -27,6 +27,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   return false
 });
 import {createLensController} from './lens-controller.mjs';
+import {WORLD_KEY,lensEnabled} from './lens.mjs';
 import {createAudioController} from './audio-controller.mjs';
 const lens=createLensController(chrome),session=createAudioController(chrome);
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
@@ -44,3 +45,5 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   reader.open(msg.tabId).then(reply,e=>reply({ok:false,error:e.message}));return true;
 });
 chrome.tabs.onRemoved.addListener(id=>reader.close(id).catch(()=>{}));
+
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes[WORLD_KEY])lens.refreshWorld().catch(console.error)});
