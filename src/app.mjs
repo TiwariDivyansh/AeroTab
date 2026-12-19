@@ -1,5 +1,6 @@
 import { WORLDS,LEGACY,FEATURED,ALL_WORLDS,getWorld,renderWorld,Atmosphere } from './worlds.mjs';
 import { Store,normalize,safeURL,searchTarget,id,localDate,download,isExtension,LAYOUT_PRESETS,moveBookmark } from './state.mjs';
+import {SessionAudio} from './session-audio.mjs';
 import { SOUNDS,TRACKS,getSound,AmbientAudio } from './audio.mjs';
 import { findCities,readWeather,siteOrigins } from './services.mjs';
 
@@ -97,7 +98,7 @@ function renderArtworkControls(){
 function updateAppearance(){document.body.dataset.motion=String(state.motion);document.body.dataset.contrast=String(state.highContrastBackplates);scene.setMotion(state.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches);applyLayout();renderArtworkControls()}
 function renderSettings(){$('name').value=state.userName;$('time-format').checked=state.use24Hour;$('motion').checked=state.motion;$('contrast').checked=state.highContrastBackplates;$('weather-unit').value=state.weatherUnit;$('city').value=state.weatherLocation?.name||'';renderLayoutControls()}
 function renderSound(){
-  const s=audio.sound;$('ambient-title').textContent=s.name;$('ambient-status').textContent=(s.file?'Music':'Ambient sound')+' · '+(audio.playing?'playing':'paused');$('sound-hero-name').textContent=s.name;$('sound-hero-label').textContent=s.description;$('sound-toggle').textContent=audio.playing?'Pause':'Play';$('play-symbol').textContent=audio.playing?'Ⅱ':'▶';$('waveform').classList.toggle('playing',audio.playing);document.querySelectorAll('.preset-button').forEach(b=>{b.classList.toggle('active',b.dataset.sound===s.id);b.setAttribute('aria-pressed',String(b.dataset.sound===s.id))})
+  const s=audio.sound;$('volume').value=audio.volume;$('ambient-title').textContent=s.name;$('ambient-status').textContent=(s.file?'Music':'Ambient sound')+' · '+(audio.playing?'playing':'paused');$('sound-hero-name').textContent=s.name;$('sound-hero-label').textContent=s.description;$('sound-toggle').textContent=audio.playing?'Pause':'Play';$('play-symbol').textContent=audio.playing?'Ⅱ':'▶';$('waveform').classList.toggle('playing',audio.playing);document.querySelectorAll('.preset-button').forEach(b=>{b.classList.toggle('active',b.dataset.sound===s.id);b.setAttribute('aria-pressed',String(b.dataset.sound===s.id))})
 }
 function makeSoundButtons(){for(const [list,box] of [[SOUNDS,$('sound-presets')],[TRACKS,$('legacy-tracks')]])for(const s of list){const b=element('button','preset-button');b.type='button';b.dataset.sound=s.id;const copy=element('span','preset-copy');copy.append(element('strong','',s.name),element('small','',s.description));b.append(element('span','preset-icon',s.icon),copy);b.addEventListener('click',async()=>{try{await audio.select(s);await save({sound:s.id});renderSound()}catch(e){toast(e.message)}});box.append(b)}}
 async function toggleAudio(){try{await audio.toggle()}catch(e){toast(e.message)}}
@@ -151,13 +152,13 @@ async function applyState(){updateWorld();updateAppearance();renderLinks();$('en
 async function init(){
   try{state=await store.load()}catch{state=normalize();toast('Storage is unavailable. Changes may not be saved.')}
   try{const image=localStorage.getItem('aerotab_v2_wallpaper')||localStorage.getItem('aerotab_custom_wallpaper');if(image?.startsWith('data:image/'))customWallpaper=image}catch{}
-  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=new AmbientAudio($('local-audio'),renderSound);makeSoundButtons();bind();await applyState();setInterval(updateClock,1000);
+  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=isExtension()?new SessionAudio($('local-audio'),renderSound):new AmbientAudio($('local-audio'),renderSound);await audio.init?.(getSound(state.sound),state.soundVolume);makeSoundButtons();bind();await applyState();setInterval(updateClock,1000);
   const initialPanel=new URLSearchParams(location.search).get('panel');if(['worlds','sound','focus','links','settings'].includes(initialPanel))openPanel(initialPanel);
   store.subscribe(partial=>{
     const old=state;state=normalize({...state,...partial});if(old.theme!==state.theme){customWallpaper='';updateWorld()}if(old.userName!==state.userName||old.use24Hour!==state.use24Hour||old.motion!==state.motion||old.highContrastBackplates!==state.highContrastBackplates)updateAppearance();
     if(JSON.stringify(old.layout)!==JSON.stringify(state.layout)){applyLayout();renderLayoutControls();if(old.layout.weather!==state.layout.weather)refreshWeather()}
     if(old.artworkFit!==state.artworkFit||old.artworkPosition!==state.artworkPosition)renderArtworkControls();
-    if(JSON.stringify(old.bookmarks)!==JSON.stringify(state.bookmarks)){renderLinks();applyLayout();if(activePanel==='links')renderLinkManager()}if(old.engine!==state.engine)$('engine').value=state.engine;
+    if(JSON.stringify(old.bookmarks)!==JSON.stringify(state.bookmarks)){renderLinks();applyLayout();if(activePanel==='links')renderLinkManager()}if(audio instanceof SessionAudio&&!audio.localMode&&!audio.playing){if(old.sound!==state.sound){audio.sound=getSound(state.sound);renderSound()}if(old.soundVolume!==state.soundVolume){audio.volume=state.soundVolume;$('volume').value=audio.volume}}if(old.engine!==state.engine)$('engine').value=state.engine;
   });
 }
 init().catch(e=>{console.error('AeroTab initialization failed',e);toast('AeroTab could not initialize. See browser console for details.')});

@@ -14,13 +14,13 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - Five locally synthesized ambient soundscapes, the original collection of music, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
 - Two standalone browser appearance themes: Crystal Glass and Midnight Aurora.
-- Optional light styling for Google and YouTube, only after you grant access.
+- Aero Lens: an optional glass frame and accent color on individual websites or all ordinary web pages, with per-site exceptions. Deeper Google and YouTube skins are also available.
 
 No account, analytics, build framework, or runtime dependencies. Existing settings are migrated where possible.
 
 ## Try it
 
-### Install the extension (Chrome or compatible Chromium browser)
+### Install the extension (Chrome 116+ or compatible Chromium browser)
 
 1. Download this repository as a ZIP and extract it, or clone it locally.
 2. Open `chrome://extensions` (or `edge://extensions`).
@@ -43,11 +43,15 @@ Open the generated `preview.html` in your browser. Alternatively run `npm run de
 
 The companion themes are separate packages, not required by the extension. Load either `browser-themes/crystal` or `browser-themes/aurora` via **Load unpacked**. Chromium controls which native browser surfaces can be themed. Restore your previous or default browser appearance from the browser settings.
 
+## Browse with AeroTab
+
+Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, and select a glass color. In all-site mode, turn off the current site's switch to make an exception. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
+
 ## Privacy and performance
 
-Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Google and YouTube styling is opt-in, and the extension does not request access to all websites.
+Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Aero Lens is off by default. Pin the AeroTab toolbar icon to enable the effect on the current website or explicitly grant optional access to all websites. The Lens script does not inspect page content or transmit browsing data; it stores only chosen site origins and appearance preferences. Turn off all-site mode to remove broad access. Individual grants can be managed in the browser extension settings.
 
-The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in and plays while its new-tab page remains open. The user-provided audio file is not uploaded and must be selected again in a new tab.
+The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in. In the installed extension, bundled tracks and synthesized sounds run in a shared offscreen document so playback can continue when you leave or close the starting tab. Pause it from any new tab or the toolbar. Imported audio remains local to its tab. Playback does not auto-start on browser restart.
 
 Gallery thumbnails are low-resolution local copies of the existing art; larger originals also have efficient 2560-pixel display copies for typical screens. Original files remain available for high-resolution displays. To regenerate these on Windows, run `./generate-thumbnails.ps1` from the repository folder.
 
@@ -75,6 +79,6 @@ The v2 gallery deliberately prioritizes the original repository's existing artwo
 - Review the visual direction and refine scene collections with community feedback.
 - Audit asset provenance and secure artist permission for a public distributable release.
 - Verify native extension installation, companion themes, weather and website styling across Chromium browsers.
-- Improve persistent ambience across browsing sessions and evaluate a broader, permission-conscious site styling system.
+- Validate shared playback and Aero Lens in live Chromium sessions; expand carefully tested site-specific skins and consider a dedicated distraction-free reading workspace.
 
 Contributions, bug reports, and scene suggestions are welcome.

@@ -26,3 +26,14 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(msg?.type==='site-toggle'&&typeof msg.enabled==='boolean'){toggle(msg.site,msg.enabled).then(reply,error=>reply({ok:false,error:error.message}));return true}
   return false
 });
+import {createLensController} from './lens-controller.mjs';
+import {createAudioController} from './audio-controller.mjs';
+const lens=createLensController(chrome),session=createAudioController(chrome);
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(sender.id!==chrome.runtime.id)return false;
+  const work=msg?.type==='lens-status'?lens.status():msg?.type==='lens-change'?lens.change(msg):msg?.type==='audio-session'?session.command(msg):null;
+  if(!work)return false;
+  work.then(reply,e=>reply({ok:false,error:e.message}));return true;
+});
+chrome.runtime.onInstalled.addListener(()=>lens.reconcile().catch(console.error));
+chrome.permissions.onRemoved.addListener(()=>lens.reconcile().catch(console.error));

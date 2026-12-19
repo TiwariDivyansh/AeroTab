@@ -1,20 +1,25 @@
 {
   "manifest_version": 3,
   "name": "AeroTab — A brighter web",
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "minimum_chrome_version": "116",
   "description": "Immerse yourself in Frutiger Aero worlds, original soundscapes and a calmer way to browse.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "activeTab",
+    "offscreen"
   ],
   "host_permissions": [
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*"
   ],
   "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*",
     "https://www.google.com/*",
     "https://www.google.co.in/*",
     "https://www.google.co.uk/*",
