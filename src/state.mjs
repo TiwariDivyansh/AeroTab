@@ -8,17 +8,33 @@ export const ENGINES={
   youtube:'https://www.youtube.com/results?search_query=',
   wikipedia:'https://en.wikipedia.org/wiki/Special:Search?search='
 };
-const links=[
-  {id:'google',label:'Google',url:'https://www.google.com/'},
-  {id:'youtube',label:'YouTube',url:'https://www.youtube.com/'},
-  {id:'github',label:'GitHub',url:'https://github.com/'},
-  {id:'mail',label:'Gmail',url:'https://mail.google.com/'},
-  {id:'reddit',label:'Reddit',url:'https://www.reddit.com/r/FrutigerAero/'}
-];
+// These presets affect presentation only. They never modify personal links or notes.
+export const LAYOUT_PRESETS={
+  essentials:{clock:true,date:true,greeting:false,search:true,links:true,weather:false,sound:false,focus:false,sceneInfo:false,brand:false,alignment:'left',clockStyle:'analog',clockSize:100,veil:55},
+  desktop:{clock:true,date:true,greeting:true,search:true,links:true,weather:true,sound:true,focus:true,sceneInfo:true,brand:true,alignment:'left',clockStyle:'analog',clockSize:100,veil:65},
+  scenery:{clock:false,date:false,greeting:false,search:false,links:false,weather:false,sound:false,focus:false,sceneInfo:false,brand:false,alignment:'left',clockStyle:'digital',clockSize:100,veil:0}
+};
+export const DEFAULT_LAYOUT=LAYOUT_PRESETS.essentials;
+export function normalizeLayout(input){
+  const layout={...DEFAULT_LAYOUT};
+  if(!input||typeof input!=='object'||Array.isArray(input))return layout;
+  for(const key of Object.keys(DEFAULT_LAYOUT))if(typeof DEFAULT_LAYOUT[key]==='boolean'&&typeof input[key]==='boolean')layout[key]=input[key];
+  if(['left','center','right'].includes(input.alignment))layout.alignment=input.alignment;
+  if(['digital','analog'].includes(input.clockStyle))layout.clockStyle=input.clockStyle;
+  layout.clockSize=finite(input.clockSize,65,125,DEFAULT_LAYOUT.clockSize);
+  layout.veil=finite(input.veil,0,100,DEFAULT_LAYOUT.veil);
+  return layout;
+}
+export function moveBookmark(bookmarks,id,delta){
+  const index=bookmarks.findIndex(b=>b.id===id),target=index+delta;
+  if(index<0||!Number.isInteger(delta)||target<0||target>=bookmarks.length)return bookmarks;
+  const next=[...bookmarks];[next[index],next[target]]=[next[target],next[index]];return next;
+}
 export const DEFAULTS={
   theme:'aero-tech-globe',userName:'',use24Hour:false,motion:true,highContrastBackplates:false,
+  artworkFit:'cover',artworkPosition:'center',
   engine:'google',sound:'clear-skies',soundVolume:.35,weatherLocation:null,weatherUnit:'metric',
-  bookmarks:links,tasks:[],focusText:'',lastFocusDate:'',stickyNotesContent:'',diaryEntries:[]
+  layout:{...DEFAULT_LAYOUT},bookmarks:[],tasks:[],focusText:'',lastFocusDate:'',stickyNotesContent:'',diaryEntries:[]
 };
 const string=(v,max=200)=>typeof v==='string'?v.slice(0,max):'';
 const finite=(n,min,max,fallback)=>typeof n==='number'&&Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;
@@ -42,7 +58,10 @@ export function normalize(data={}){
   const aliases={bliss:'clearwater','aqua-marine':'aquamarine',vista:'afterglow',eco:'evergreen','eco-biophilia':'evergreen','minimalist-dusk':'afterglow'};
   const theme=aliases[d.theme]||d.theme;
   if([...WORLDS,...LEGACY].some(w=>w.id===theme))out.theme=theme;
+  if(['cover','contain'].includes(d.artworkFit))out.artworkFit=d.artworkFit;
+  if(['left','center','right'].includes(d.artworkPosition))out.artworkPosition=d.artworkPosition;
   for(const key of ['use24Hour','motion','highContrastBackplates'])if(typeof d[key]==='boolean')out[key]=d[key];
+  out.layout=normalizeLayout(d.layout);
   out.userName=string(d.userName,60);
   out.focusText=string(d.focusText,180);out.lastFocusDate=string(d.lastFocusDate,40);
   out.stickyNotesContent=string(d.stickyNotesContent,20000);

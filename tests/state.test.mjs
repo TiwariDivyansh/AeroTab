@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
-import {normalize,DEFAULTS,safeURL,searchTarget,localDate,Store} from '../src/state.mjs';
+import {normalize,DEFAULTS,safeURL,searchTarget,localDate,Store,LAYOUT_PRESETS,normalizeLayout,moveBookmark} from '../src/state.mjs';
 import {WORLDS,LEGACY,FEATURED,ALL_WORLDS,getWorld} from '../src/worlds.mjs';
 import {findCities,readWeather,siteOrigins} from '../src/services.mjs';
 import {SOUNDS,TRACKS,getSound} from '../src/audio.mjs';
@@ -16,6 +16,29 @@ test('default state has valid assets and distinct curated and original worlds',(
 test('every configured existing asset is present',async()=>{
   await Promise.all(LEGACY.map(w=>access(new URL('../wallpapers/'+w.file,import.meta.url))));
   await Promise.all(TRACKS.map(t=>access(new URL('../'+t.file,import.meta.url))));
+});
+test('a fresh install contains no imposed links or optional widgets',()=>{
+  const fresh=normalize();assert.deepEqual(fresh.bookmarks,[]);
+  assert.equal(fresh.layout.weather,false);assert.equal(fresh.layout.focus,false);assert.equal(fresh.layout.sound,false);
+  assert.equal(fresh.layout.clock,true);assert.equal(fresh.layout.search,true);
+});
+test('layout presets preserve personal content and normalize invalid inputs',()=>{
+  const old={bookmarks:[{id:'a',label:'My site',url:'https://example.com'}],stickyNotesContent:'Keep this'};
+  for(const layout of Object.values(LAYOUT_PRESETS)){
+    const current=normalize({...old,layout});
+    assert.equal(current.bookmarks.length,1);assert.equal(current.stickyNotesContent,'Keep this');assert.deepEqual(current.layout,layout);
+  }
+  const bad=normalizeLayout({clock:'false',alignment:'up',clockStyle:'invalid',clockSize:200,veil:-15,unknown:true});
+  assert.equal(bad.clock,true);assert.equal(bad.alignment,'left');assert.equal(bad.clockSize,125);assert.equal(bad.veil,0);assert.equal(bad.unknown,undefined);
+  assert.equal(normalize({artworkFit:'contain',artworkPosition:'right'}).artworkFit,'contain');
+  assert.equal(normalize({artworkFit:'bad',artworkPosition:'bad'}).artworkPosition,'center');
+});
+test('shortcut reordering is immutable and handles boundaries',()=>{
+  const links=[{id:'a'},{id:'b'},{id:'c'}];
+  assert.deepEqual(moveBookmark(links,'b',-1).map(b=>b.id),['b','a','c']);
+  assert.deepEqual(moveBookmark(links,'b',1).map(b=>b.id),['a','c','b']);
+  assert.deepEqual(links.map(b=>b.id),['a','b','c']);
+  for(const [id,delta] of [['a',-1],['c',1],['missing',1],['a',0.5]])assert.equal(moveBookmark(links,id,delta),links);
 });
 test('URL validation accepts safe navigation, rejects unsafe schemes and credentials',()=>{
   assert.equal(safeURL('example.com'), 'https://example.com/');

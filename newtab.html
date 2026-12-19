@@ -9,15 +9,21 @@
 <canvas id="landscape" aria-hidden="true"></canvas><div id="custom-background" aria-hidden="true"></div><canvas id="atmosphere" aria-hidden="true"></canvas><div class="readability" aria-hidden="true"></div>
 <div id="shell">
  <header class="topbar">
- <a class="brand" href="newtab.html" aria-label="AeroTab home"><span class="brand-orb"><i></i><b></b></span><span>Aero<span class="wordmark-accent">Tab</span><small>A BRIGHTER WEB</small></span></a>
+ <a class="brand" href="newtab.html" aria-label="AeroTab home"><span class="brand-orb"><i></i><b></b></span><span>Aero<span class="wordmark-accent">Tab</span></span></a>
  <div class="top-actions"><button class="weather-chip glass" id="weather-button" aria-label="Weather settings"><span id="weather-icon" class="weather-symbol" aria-hidden="true">☀</span><span><strong id="weather-value">Weather</strong><small id="weather-place">Set your city</small></span></button><button class="glass top-button" id="open-settings"><span class="icon-sliders" aria-hidden="true"></span><span>Customize</span></button></div>
  </header>
  <main class="dashboard">
  <div class="landing">
- <div class="clock-block"><div class="time-line"><time id="time">12:00</time><span id="period"></span></div><p id="date">Friday, December 18</p></div>
+ <div class="clock-block">
+   <div class="time-line" id="digital-clock"><time id="time">12:00</time><span id="period"></span></div>
+   <div id="analog-clock" class="crystal-clock" role="img" aria-label="Analog clock" hidden>
+     <div class="clock-face"><i class="clock-ticks"></i><span class="dial-num dial-12">12</span><span class="dial-num dial-3">3</span><span class="dial-num dial-6">6</span><span class="dial-num dial-9">9</span><i class="clock-hand hour-hand"></i><i class="clock-hand minute-hand"></i><i class="clock-hand second-hand"></i><i class="clock-pivot"></i></div>
+   </div>
+   <p id="date"></p>
+ </div>
  <h1 id="greeting">Good afternoon.</h1>
  <form id="search-form" class="search glass" role="search"><div class="engine-wrap"><label class="sr-only" for="engine">Search engine</label><select id="engine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option><option value="youtube">YouTube</option><option value="wikipedia">Wikipedia</option></select></div><span class="search-divider"></span><label for="search" class="sr-only">Search or enter a URL</label><input id="search" placeholder="Search or enter a URL" autocomplete="off" spellcheck="false"><button class="search-go gel" type="submit" aria-label="Search"><span class="magnifier" aria-hidden="true"></span></button></form>
- <div id="quick-links" class="quick-links" aria-label="Quick links"></div><p class="shortcut">Press <kbd>/</kbd> to search</p>
+ <div id="quick-links" class="quick-links" aria-label="Quick links"></div>
  </div>
  <div class="world-caption"><span class="live-dot"></span><div><strong id="world-name">Tech optimism</strong><small id="world-genre">Frutiger Aero</small></div></div>
  </main>
@@ -31,9 +37,14 @@
 <div id="panel-backdrop" class="panel-backdrop" hidden></div>
 <aside id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
  <header class="panel-header"><h2 id="panel-title">Worlds</h2><button id="close-panel" class="close-button" aria-label="Close panel">×</button></header>
- <nav class="panel-tabs" aria-label="Customize sections"><button data-tab="worlds">Worlds</button><button data-tab="sound">Sound</button><button data-tab="focus">Focus</button><button data-tab="settings">Settings</button></nav>
+ <nav class="panel-tabs" aria-label="Customize sections"><button data-tab="worlds">Worlds</button><button data-tab="sound">Sound</button><button data-tab="focus">Focus</button><button data-tab="links">Links</button><button data-tab="settings">Settings</button></nav>
  <div class="panel-scroll">
- <section id="worlds-panel" class="panel-page"><h3 class="gallery-title">Classic collection</h3><p class="panel-description">Artwork from the original AeroTab project.</p><div id="theme-grid" class="theme-grid"></div><p class="asset-notice">Existing artwork: redistribution rights not yet verified. <a href="https://frutigeraeroarchive.org/wallpapers" target="_blank" rel="noopener noreferrer">Explore the community archive</a>.</p><details class="legacy-worlds"><summary>More archive artwork</summary><div id="legacy-grid" class="theme-grid"></div></details><section class="setting-section"><h3>Living worlds</h3><p>Original hand-coded environments with atmospheric motion.</p><div id="living-grid" class="theme-grid"></div></section><section class="setting-section"><h3>Your own scenery</h3><label class="file-label gel" for="wallpaper-input">Choose a wallpaper</label><input id="wallpaper-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only"><button id="remove-wallpaper" class="text-button">Remove custom wallpaper</button></section></section>
+  <section id="worlds-panel" class="panel-page">
+ <div class="gallery-toolbar"><label for="world-filter">Aesthetic</label><select id="world-filter" class="field compact"><option value="all">All aesthetics</option></select></div>
+ <section id="archive-collection"><h3 class="gallery-title">Classic artwork</h3><div id="theme-grid" class="theme-grid"></div></section>
+ <section id="living-collection" class="setting-section"><h3>Living worlds</h3><div id="living-grid" class="theme-grid"></div></section>
+ <p class="asset-notice">Inherited artwork: redistribution rights not yet verified. <a href="https://frutigeraeroarchive.org/wallpapers" target="_blank" rel="noopener noreferrer">Explore the community archive</a>.</p>
+<section class="setting-section"><h3>Your own scenery</h3><label class="file-label gel" for="wallpaper-input">Choose a wallpaper</label><input id="wallpaper-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only"><button id="remove-wallpaper" class="text-button">Remove custom wallpaper</button><label class="setting-row"><span>Image fit</span><select id="artwork-fit" class="field compact"><option value="cover">Fill screen</option><option value="contain">Show entire image</option></select></label><label class="setting-row"><span>Image alignment</span><select id="artwork-position" class="field compact"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></section></section>
  <section id="sound-panel" class="panel-page" hidden><p class="panel-description">Original synthesized soundscapes. No autoplay.</p><div class="sound-hero"><span class="sound-disc" aria-hidden="true">♫</span><div><h3 id="sound-hero-name">Clear skies</h3><p id="sound-hero-label">Soft crystal chimes &amp; water</p></div><button class="gel audio-control" id="sound-toggle">Play</button></div><div id="sound-presets" class="sound-presets"></div><label class="setting-row"><span>Master volume</span><input id="volume" type="range" min="0" max="1" step="0.01"></label><details class="legacy-worlds"><summary>Original music collection</summary><p>Local audio from the existing repository. Publishing rights have not been verified.</p><div id="legacy-tracks" class="sound-presets"></div></details><section class="setting-section"><h3>Play your own audio</h3><p>Choose a local file. It stays on this device and lasts for this session.</p><label for="audio-input" class="file-label gel">Choose audio</label><input class="sr-only" type="file" id="audio-input" accept="audio/*"><audio id="local-audio" controls hidden></audio></section></section>
  <section id="focus-panel" class="panel-page" hidden>
  <section class="setting-section"><h3>Today's intention</h3><input id="intention" class="field" maxlength="180" placeholder="What matters most today?" aria-label="Today's intention"></section>
@@ -42,12 +53,36 @@
  <section class="setting-section"><h3>Journal</h3><form id="journal-form"><textarea id="journal" class="field" rows="3" maxlength="12000" placeholder="A little reflection…" aria-label="Journal entry" required></textarea><button class="gel" type="submit">Save entry</button></form><ul id="journal-list" class="item-list journal-list"></ul><button class="text-button" id="export-journal">Export journal</button></section>
  </section>
  <section id="settings-panel" class="panel-page" hidden>
+ <section class="setting-section">
+ <h3>Layout</h3>
+ <div class="layout-presets" aria-label="Layout presets">
+   <button type="button" data-layout-preset="essentials"><span class="layout-preview preview-essential" aria-hidden="true"><i></i><b></b></span><strong>Essentials</strong></button>
+   <button type="button" data-layout-preset="desktop"><span class="layout-preview preview-desktop" aria-hidden="true"><i></i><b></b><em></em></span><strong>Aero desktop</strong></button>
+   <button type="button" data-layout-preset="scenery"><span class="layout-preview preview-scenery" aria-hidden="true"></span><strong>Scenery</strong></button>
+ </div>
+ <label class="setting-row"><span>Content position</span><select class="field compact" data-layout="alignment"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+ <label class="setting-row"><span>Clock style</span><select class="field compact" data-layout="clockStyle"><option value="digital">Digital</option><option value="analog">Crystal clock</option></select></label>
+ <label class="setting-row"><span>Clock size</span><input type="range" min="65" max="125" step="5" data-layout="clockSize"></label>
+ <label class="setting-row"><span>Background tint</span><input type="range" min="0" max="100" step="5" data-layout="veil"></label>
+ <h3 class="widget-heading">Show on new tab</h3>
+ <div class="visibility-list">
+ <label><span>Clock</span><input type="checkbox" class="switch" data-layout="clock"></label>
+ <label><span>Date</span><input type="checkbox" class="switch" data-layout="date"></label>
+ <label><span>Greeting</span><input type="checkbox" class="switch" data-layout="greeting"></label>
+ <label><span>Search</span><input type="checkbox" class="switch" data-layout="search"></label>
+ <label><span>Quick links</span><input type="checkbox" class="switch" data-layout="links"></label>
+ <label><span>Weather</span><input type="checkbox" class="switch" data-layout="weather"></label>
+ <label><span>Sound player</span><input type="checkbox" class="switch" data-layout="sound"></label>
+ <label><span>Focus tools</span><input type="checkbox" class="switch" data-layout="focus"></label>
+ <label><span>Scene details</span><input type="checkbox" class="switch" data-layout="sceneInfo"></label>
+ <label><span>AeroTab logo</span><input type="checkbox" class="switch" data-layout="brand"></label>
+ </div></section>
  <section class="setting-section"><h3>Personalize</h3><label for="name">Your name (optional)</label><input id="name" class="field" placeholder="Your name" maxlength="60"><label class="setting-row"><span>24-hour clock</span><input type="checkbox" id="time-format" class="switch"></label><label class="setting-row"><span>Motion effects</span><input type="checkbox" id="motion" class="switch"></label><label class="setting-row"><span>High contrast</span><input type="checkbox" id="contrast" class="switch"></label></section>
- <section class="setting-section"><h3>Quick links</h3><div id="bookmark-manager" class="item-list"></div><form id="bookmark-form"><input class="field" id="bookmark-label" required placeholder="Name" maxlength="40" aria-label="Link name"><input class="field" id="bookmark-url" required placeholder="https://example.com" aria-label="Link URL"><button type="submit" class="gel" id="bookmark-submit">Add link</button><button id="bookmark-cancel" type="button" class="text-button" hidden>Cancel edit</button></form></section>
  <section class="setting-section" id="weather-settings"><h3>Weather</h3><p>Looks up your chosen city using Open-Meteo. Nothing is requested until you enter a city.</p><form id="city-form" class="inline-form"><input id="city" class="field" placeholder="City name" maxlength="100" aria-label="City name"><button class="gel" type="submit">Find</button></form><div id="city-results" aria-live="polite"></div><label class="setting-row"><span>Temperature</span><select id="weather-unit" class="field compact"><option value="metric">°C</option><option value="imperial">°F</option></select></label><button id="clear-weather" class="text-button">Remove city</button></section>
  <section class="setting-section"><h3>Beyond the new tab</h3><p>Opt in to a subtle Aero skin on supported websites. Refresh an open tab after enabling it.</p><label class="setting-row"><span>Google Search</span><input class="switch site-switch" type="checkbox" data-site="google"></label><label class="setting-row"><span>YouTube</span><input class="switch site-switch" type="checkbox" data-site="youtube"></label><p id="site-status" class="field-hint" role="status"></p></section>
  <section class="setting-section"><h3>Your data</h3><p>Settings, links and notes are stored locally. Move preferences to another device using a backup.</p><button class="gel" id="export-settings">Export backup</button> <label class="file-label" for="import-settings">Import backup</label><input class="sr-only" type="file" id="import-settings" accept="application/json,.json"></section>
  </section>
+ <section id="links-panel" class="panel-page" hidden><section class="setting-section" id="link-settings"><h3>Your shortcuts</h3><p>Add only the sites you want. Reorder, edit or remove them anytime.</p><div id="bookmark-manager" class="item-list"></div><button id="clear-links" class="text-button" type="button" hidden>Remove all links</button><form id="bookmark-form"><input class="field" id="bookmark-url" required placeholder="https://example.com" aria-label="Link URL"><input class="field" id="bookmark-label" placeholder="Name (optional)" maxlength="40" aria-label="Link name"><button type="submit" class="gel" id="bookmark-submit">Add link</button><button id="bookmark-cancel" type="button" class="text-button" hidden>Cancel edit</button></form><label class="setting-row"><span>Show links on new tab</span><input type="checkbox" class="switch" data-layout="links"></label></section></section>
  </div>
 </aside>
 <div id="toast" role="status" class="toast" hidden></div>
