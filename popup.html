@@ -16,9 +16,13 @@
   <label class="control-line"><span>Style this site<small id="site-name">Checking tab…</small></span><input type="checkbox" class="switch" id="lens-site" disabled></label>
   <label class="control-line"><span>Style all websites<small>Requires optional site access</small></span><input type="checkbox" class="switch" id="lens-global" disabled></label>
   <div class="appearance">
-    <label class="appearance-field"><span>Finish</span><select id="lens-style" disabled><option value="halo">Soft halo</option><option value="glass">Aero glass</option></select></label>
+    <label class="appearance-field"><span>Finish</span><select id="lens-style" disabled><option value="halo">Soft halo</option><option value="glass">Aero glass</option><option value="gloss">Glossy controls</option></select></label>
     <label class="appearance-field"><span>Glass color <i id="palette-swatch" aria-hidden="true"></i></span><select id="lens-palette" disabled><option value="world">Match my world</option><option value="crystal">Crystal blue</option><option value="aqua">Aqua</option><option value="eco">Fresh green</option><option value="aurora">Aurora</option><option value="metro">Metro pink</option><option value="zen">Zen green</option><option value="dorfic">Dorfic violet</option></select></label>
   </div>
+  <details id="site-look" hidden><summary>Custom look for this site</summary><div class="appearance site-appearance">
+    <label class="appearance-field"><span>Site finish</span><select id="site-style"><option value="inherit">Default finish</option><option value="halo">Soft halo</option><option value="glass">Aero glass</option><option value="gloss">Glossy controls</option></select></label>
+    <label class="appearance-field"><span>Site color</span><select id="site-palette"><option value="inherit">Default color</option><option value="world">Match my world</option><option value="crystal">Crystal blue</option><option value="aqua">Aqua</option><option value="eco">Fresh green</option><option value="aurora">Aurora</option><option value="metro">Metro pink</option><option value="zen">Zen green</option><option value="dorfic">Dorfic violet</option></select></label>
+  </div></details>
   <p role="status" id="lens-status"></p>
 </section>
 <div class="actions"><button data-panel="sound">Sound library</button><button data-panel="settings">Settings</button></div>

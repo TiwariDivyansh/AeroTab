@@ -2,7 +2,7 @@
 
 Bring back the optimistic, glossy, nature-meets-technology look of the late 2000s. AeroTab is a lightweight, local-first Frutiger Aero experience for Chromium browsers.
 
-**v2.3 design preview** — no store installation required.
+**v2.4 design preview** — no store installation required.
 
 ## What is different in v2?
 
@@ -14,8 +14,8 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
 - Five locally synthesized ambient soundscapes with optional world-matching, the inherited music collection in the development preview, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
-- Two standalone browser appearance themes: Crystal Glass and Midnight Aurora.
-- Aero Lens: optional ambient website styling with soft halo or Aero glass finishes, seven palettes that can automatically match your chosen world, and per-site exceptions. Deeper Google and YouTube skins are also available.
+- Seven standalone browser appearance themes: Crystal Glass, Midnight Aurora, Aquamarine, Evergreen, Metro, Lotus and Dorfic.
+- Aero Lens: optional ambient website styling with soft halo, Aero glass or glossy control finishes, seven palettes that can automatically match your chosen world, per-site exceptions and independent site appearances. Deeper Google and YouTube skins are also available.
 
 No account, analytics, build framework, or runtime dependencies. Existing settings are migrated where possible.
 
@@ -32,7 +32,7 @@ To use the browser's own new tab again, disable AeroTab in Extensions.
 
 ### Build the lightweight original-only edition
 
-Run `npm run package` (Node.js 20+). It produces `dist/AeroTab-2.3.0-original.zip` (under 150 KB) plus two companion theme ZIPs. Extract the extension ZIP and select its folder in **Load unpacked**. This edition contains six original living worlds, five original soundscapes, our transparent icon and all browser features; it deliberately excludes the inherited artwork and music whose redistribution terms still need verification. You can import your own wallpaper collection and audio locally. The full development preview keeps the classic gallery.
+Run `npm run package` (Node.js 20+). It produces `dist/AeroTab-2.4.0-original.zip` (under 150 KB) plus seven companion theme ZIPs. Extract the extension ZIP and select its folder in **Load unpacked**. This edition contains six original living worlds, five original soundscapes, our transparent icon and all browser features; it deliberately excludes the inherited artwork and music whose redistribution terms still need verification. You can import your own wallpaper collection and audio locally. The full development preview keeps the classic gallery.
 
 ### Preview without installing
 
@@ -46,11 +46,11 @@ Open the generated `preview.html` in your browser. Alternatively run `npm run de
 
 ### Match the browser frame
 
-The companion themes are separate packages, not required by the extension. Load either `browser-themes/crystal` or `browser-themes/aurora` via **Load unpacked**. Chromium controls which native browser surfaces can be themed. Restore your previous or default browser appearance from the browser settings.
+The companion themes are separate packages, not required by the extension. Choose one of the seven folders inside `browser-themes/` and load it via **Load unpacked** (or extract the matching theme ZIP). Chromium controls which native browser surfaces can be themed. Restore your previous or default browser appearance from the browser settings.
 
 ## Browse with AeroTab
 
-Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, choose a glass finish, and select a glass color or let Aero Lens match your world automatically. The stronger glass finish adds specular edges to supported native controls and header surfaces without replacing site colors, layouts, or interaction. In all-site mode, turn off the current site's switch to make an exception. Manage granted sites and exceptions centrally under **Customize → Settings → Aero Lens access**, or turn Lens off everywhere. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
+Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, choose a glass finish, and select a glass color or let Aero Lens match your world automatically. The stronger glass and glossy finishes add specular edges to supported native controls and header surfaces without replacing site colors, layouts, or interaction. Expand **Custom look for this site** to choose a finish and color independently of the defaults. Reset any custom appearance from the central access manager. In all-site mode, turn off the current site's switch to make an exception. Manage granted sites and exceptions centrally under **Customize → Settings → Aero Lens access**, or turn Lens off everywhere. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
 
 ### Aero Reader
 

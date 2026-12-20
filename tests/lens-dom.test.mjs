@@ -18,6 +18,8 @@ test('Lens decorates the page only when enabled and removes its own frame on opt
   assert.equal(attrs.get('data-aerotab-lens'),'eco');assert.equal(attrs.get('data-aerotab-style'),'glass');assert.equal(children.length,1);
   send({global:true,excluded:[],resolvedPalette:'metro',style:'halo'});
   assert.equal(attrs.get('data-aerotab-lens'),'metro');assert.equal(children.length,1);
+  send({global:true,resolvedPalette:'metro',worldPalette:'aqua',style:'glass',overrides:{[p]:{palette:'world',style:'gloss'}}});
+  assert.equal(attrs.get('data-aerotab-lens'),'aqua');assert.equal(attrs.get('data-aerotab-style'),'gloss');
   runInNewContext(script,context);assert.equal(children.length,1);
   send({global:true,excluded:[p]});assert.equal(children.length,0);assert.equal(attrs.size,0);
   send(undefined);assert.equal(children.length,0);

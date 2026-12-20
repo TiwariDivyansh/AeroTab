@@ -22,3 +22,13 @@ button,select{font:600 12px "Segoe UI",Arial,sans-serif}
 #lens-status:not(:empty),#reader-status:not(:empty){margin-top:6px;font-size:11px;color:#496d80;line-height:1.4}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #00789c;outline-offset:2px}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
 .world-preview{position:relative;overflow:hidden}.world-preview>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.world-preview>canvas[hidden]{display:none}.world-preview>div,.world-preview>button{position:relative;z-index:1}.world-preview:has(canvas:not([hidden])):after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#06324770);pointer-events:none}
+/* The popup inherits the current world, but retains readable light surfaces. */
+:root{--scene-color:#30a4d2;--scene-dark:color-mix(in srgb,var(--scene-color),#09293c 67%);--scene-light:color-mix(in srgb,var(--scene-color),white 83%)}
+body{background:linear-gradient(145deg,#fbffff 0,var(--scene-light) 75%,color-mix(in srgb,var(--scene-color),white 65%) 100%);color:var(--scene-dark)}
+h1,.control h2{color:var(--scene-dark)}
+.control{border-color:color-mix(in srgb,var(--scene-color),white 60%);box-shadow:inset 0 1px white,0 2px 5px color-mix(in srgb,var(--scene-color),transparent 84%)}
+.primary{background:linear-gradient(color-mix(in srgb,var(--scene-color),white 67%),color-mix(in srgb,var(--scene-color),#133a50 35%) 48%,var(--scene-dark) 49%,color-mix(in srgb,var(--scene-color),#143953 30%));border-color:var(--scene-dark)}
+.switch:checked{background:linear-gradient(color-mix(in srgb,var(--scene-color),white 15%),var(--scene-dark));border-color:var(--scene-dark)}
+.volume-line input{accent-color:var(--scene-dark)}
+#site-look{border-top:1px solid #c9dfe4;margin-top:8px;padding-top:6px}#site-look summary{font-size:11px;font-weight:600;cursor:pointer;color:var(--scene-dark)}
+.site-appearance{border:0;margin-top:3px;padding-top:4px}

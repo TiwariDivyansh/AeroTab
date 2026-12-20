@@ -111,7 +111,7 @@ test('manifest only requests declared permissions and references real modules',a
 });
 
 test('companion themes have PNG textures and valid manifests',async()=>{
-  for(const name of ['crystal','aurora']){
+  for(const name of ['crystal','aurora','aqua','eco','metro','zen','dorfic']){
     const dir=new URL('../browser-themes/'+name+'/',import.meta.url);
     const manifest=JSON.parse(await readFile(new URL('manifest.json',dir),'utf8'));
     assert.equal(manifest.manifest_version,3);

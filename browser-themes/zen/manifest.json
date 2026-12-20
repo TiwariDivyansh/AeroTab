@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "AeroTab Lotus",
+  "description": "A tactile Aero-inspired browser frame to complement AeroTab.",
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_toolbar": "toolbar.png"
+    },
+    "colors": {
+      "frame": [
+        159,
+        204,
+        188
+      ],
+      "toolbar": [
+        230,
+        242,
+        224
+      ],
+      "tab_text": [
+        36,
+        71,
+        63
+      ],
+      "tab_background_text": [
+        36,
+        71,
+        63
+      ],
+      "bookmark_text": [
+        36,
+        71,
+        63
+      ],
+      "ntp_text": [
+        36,
+        71,
+        63
+      ],
+      "ntp_link": [
+        36,
+        71,
+        63
+      ],
+      "button_background": [
+        230,
+        242,
+        224
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.42,
+        0.28,
+        0.38
+      ]
+    }
+  }
+}

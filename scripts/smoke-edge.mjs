@@ -84,7 +84,12 @@ try{
   await until(()=>evaluate(web.c,'document.documentElement.dataset.aerotabLens==="eco"&&document.documentElement.dataset.aerotabStyle==="glass"'),'Lens did not follow world');
   assert.equal(await evaluate(web.c,'getComputedStyle(document.querySelector("#aerotab-lens-frame")).pointerEvents'),'none');
   assert.notEqual(await evaluate(web.c,'getComputedStyle(document.querySelector("button")).boxShadow'),'none');
+  const personalLook=await send(home.c,{type:'lens-change',action:'site-appearance',value:{style:'gloss',palette:'aqua'},tabId});
+  assert.equal(personalLook.overrides['http://127.0.0.1/*'].style,'gloss');
+  await until(()=>evaluate(web.c,'document.documentElement.dataset.aerotabLens==="aqua"&&document.documentElement.dataset.aerotabStyle==="gloss"'),'Site-specific finish not applied');
   await screenshot(web.c,'lens');
+  await send(home.c,{type:'lens-change',action:'reset-site-appearance',pattern:'http://127.0.0.1/*'});
+  await until(()=>evaluate(web.c,'document.documentElement.dataset.aerotabLens==="eco"&&document.documentElement.dataset.aerotabStyle==="glass"'),'Site-specific finish did not reset');
   // Settings is also accessible without visiting each enabled website.
   await evaluate(home.c,'document.getElementById("open-settings").click()');
   await until(()=>evaluate(home.c,'document.getElementById("lens-managed-sites").textContent.includes("127.0.0.1")'),'Lens manager missing the enabled site');

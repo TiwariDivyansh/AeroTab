@@ -18,11 +18,12 @@ export function createLensController(api){
     return config;
   }
   async function update(msg){
-    const old=await read(),appearance=['palette','style'].includes(msg.action);
+    const old=await read(),appearance=['palette','style','site-appearance','reset-site-appearance'].includes(msg.action);
     // Appearance-only changes need no tab access or content script registration.
     if(appearance){
       const data=await api.storage.local.get(WORLD_KEY);
-      const config=resolveLens(changeLens(old,msg.action,null,msg.value),data[WORLD_KEY]);
+      const pattern=msg.action==='site-appearance'?sitePattern((await api.tabs.get(msg.tabId).catch(()=>null))?.url):msg.action==='reset-site-appearance'?msg.pattern:null;
+      const config=resolveLens(changeLens(old,msg.action,pattern,msg.value),data[WORLD_KEY]);
       await api.storage.local.set({[LENS_KEY]:config});return config;
     }
     if(['remove-site','remove-exception','disable-all'].includes(msg.action)){
@@ -62,7 +63,7 @@ export function createLensController(api){
     refreshWorld:()=>serial(async()=>{
       const data=await api.storage.local.get([WORLD_KEY,LENS_KEY]);
       const old=normalizeLens(data[LENS_KEY]),next=resolveLens(old,data[WORLD_KEY]);
-      if(old.resolvedPalette!==next.resolvedPalette)await api.storage.local.set({[LENS_KEY]:next});
+      if(old.resolvedPalette!==next.resolvedPalette||Object.values(old.overrides).some(o=>o.palette==='world')&&old.worldPalette!==next.worldPalette)await api.storage.local.set({[LENS_KEY]:next});
       return next;
     })}
 }

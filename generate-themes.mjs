@@ -11,7 +11,12 @@ function png(width,height,pixel){
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const themes=[
   {id:'crystal',name:'AeroTab Crystal Glass',base:[148,215,230],light:[236,255,255],deep:[91,176,205],toolbar:[218,243,248],text:[15,56,77],tint:[.53,.32,.4]},
-  {id:'aurora',name:'AeroTab Midnight Aurora',base:[16,67,83],light:[74,152,161],deep:[7,26,45],toolbar:[17,50,66],text:[235,252,255],tint:[.5,.4,.65]}
+  {id:'aurora',name:'AeroTab Midnight Aurora',base:[16,67,83],light:[74,152,161],deep:[7,26,45],toolbar:[17,50,66],text:[235,252,255],tint:[.5,.4,.65]},
+  {id:'aqua',name:'AeroTab Aquamarine',base:[34,111,137],light:[125,229,239],deep:[14,53,91],toolbar:[18,66,86],text:[230,255,255],tint:[.50,.62,.68]},
+  {id:'eco',name:'AeroTab Evergreen',base:[139,203,127],light:[246,255,217],deep:[92,158,106],toolbar:[219,245,205],text:[24,70,37],tint:[.28,.54,.33]},
+  {id:'metro',name:'AeroTab Metro',base:[164,108,182],light:[255,212,230],deep:[117,69,158],toolbar:[245,223,240],text:[78,33,92],tint:[.83,.44,.44]},
+  {id:'zen',name:'AeroTab Lotus',base:[159,204,188],light:[251,248,222],deep:[109,165,156],toolbar:[230,242,224],text:[36,71,63],tint:[.42,.28,.38]},
+  {id:'dorfic',name:'AeroTab Dorfic',base:[47,54,106],light:[128,144,213],deep:[21,25,62],toolbar:[35,39,79],text:[243,237,255],tint:[.66,.47,.57]}
 ];
 for(const t of themes){
   const dir=new URL('browser-themes/'+t.id+'/',import.meta.url);await mkdir(dir,{recursive:true});
@@ -26,4 +31,4 @@ for(const t of themes){
   const manifest={manifest_version:3,version:'1.0.0',name:t.name,description:'A tactile Aero-inspired browser frame to complement AeroTab.',theme:{images:{theme_frame:'frame.png',theme_toolbar:'toolbar.png'},colors:{frame:t.base,toolbar:t.toolbar,tab_text:t.text,tab_background_text:t.text,bookmark_text:t.text,ntp_text:t.text,ntp_link:t.text,button_background:t.toolbar},tints:{buttons:t.tint}}};
   await writeFile(new URL('manifest.json',dir),JSON.stringify(manifest,null,2)+'\n')
 }
-console.log('Generated Crystal Glass and Midnight Aurora native browser themes.');
+console.log('Generated seven original AeroTab native browser themes.');

@@ -2,7 +2,7 @@ import {getArtwork} from './wallpaper-library.mjs';
 import {Store} from './state.mjs';
 import {getWorld,renderWorld} from './worlds.mjs';
 import {getSound} from './audio.mjs';
-import {ALL_WEB_ORIGINS,sitePattern,normalizeLens,lensEnabled} from './lens.mjs';
+import {ALL_WEB_ORIGINS,sitePattern,normalizeLens,lensEnabled,siteAppearance,worldLensColor} from './lens.mjs';
 const $=id=>document.getElementById(id),store=new Store();
 const open=panel=>chrome.tabs.create({url:chrome.runtime.getURL('newtab.html')+(panel?'?panel='+panel:'')});
 $('new-tab').onclick=()=>open();
@@ -15,7 +15,11 @@ function renderLens(){
   $('lens-global').checked=config.global;$('lens-global').disabled=false;
   $('lens-palette').value=config.palette;$('lens-palette').disabled=false;
   $('lens-style').value=config.style;$('lens-style').disabled=false;
-  $('palette-swatch').style.background='linear-gradient(#f4ffff,'+(swatches[config.resolvedPalette]||swatches.crystal)+')';
+  const look=siteAppearance(config,pattern);
+  $('site-look').hidden=!lensEnabled(config,pattern);
+  $('site-style').value=look.style;$('site-style').disabled=false;
+  $('site-palette').value=look.palette;$('site-palette').disabled=false;
+  $('palette-swatch').style.background='linear-gradient(#f4ffff,'+(swatches[look.color]||swatches.crystal)+')';
 }
 function renderAudio(){
   $('sound-title').textContent=getSound(session.soundId).name;
@@ -24,18 +28,20 @@ function renderAudio(){
   $('session-volume').value=session.volume;$('session-volume').disabled=false;
 }
 async function change(action,value){
-  const controls=['lens-site','lens-global','lens-palette','lens-style'];controls.forEach(id=>$(id).disabled=true);
+  const controls=['lens-site','lens-global','lens-palette','lens-style','site-palette','site-style'];controls.forEach(id=>$(id).disabled=true);
   try{
     const origins=action==='global'&&value?ALL_WEB_ORIGINS:action==='site'&&value&&!config.global&&pattern?[pattern]:null;
     if(origins&&!await chrome.permissions.request({origins}))throw Error('Site access was not granted.');
     config=normalizeLens(await send('lens-change',{action,value,tabId:tab?.id}));
-    $('lens-status').textContent=['palette','style'].includes(action)?'Appearance updated.':'Refresh other open pages to apply the change.';
+    $('lens-status').textContent=['palette','style','site-appearance'].includes(action)?'Appearance updated.':'Refresh other open pages to apply the change.';
   }catch(e){$('lens-status').textContent=e.message}finally{renderLens()}
 }
 $('lens-site').onchange=e=>change('site',e.target.checked);
 $('lens-global').onchange=e=>change('global',e.target.checked);
 $('lens-palette').onchange=e=>change('palette',e.target.value);
 $('lens-style').onchange=e=>change('style',e.target.value);
+$('site-style').onchange=e=>change('site-appearance',{style:e.target.value});
+$('site-palette').onchange=e=>change('site-appearance',{palette:e.target.value});
 $('audio-toggle').onclick=async()=>{
   $('audio-toggle').disabled=true;
   try{const result=await send('audio-session',{command:session.playing?'pause':'play',soundId:session.soundId,volume:session.volume});session=result.status||{...session,playing:false};renderAudio()}catch(e){renderAudio();$('sound-status').textContent=e.message}
@@ -47,6 +53,7 @@ $('session-volume').oninput=async e=>{
 chrome.runtime.onMessage.addListener(msg=>{if(msg?.target==='aerotab-audio-ui'&&msg.status){session=msg.status;renderAudio()}});
 try{
   settings=await store.load();const world=getWorld(settings.theme);
+  document.documentElement.style.setProperty('--scene-color',swatches[worldLensColor(world.id)]||swatches.crystal);
   $('current-world').textContent=world.name;$('current-genre').textContent=world.genre;
   document.querySelector('.world-preview').style.background=world.file?'linear-gradient(0deg,#173e6499,transparent 65%),url("'+(world.thumb||'wallpapers/'+world.file)+'") center / cover':world.preview;
   if(!world.file){const canvas=$('popup-landscape');canvas.hidden=false;renderWorld(canvas,world,318,104,Math.min(devicePixelRatio||1,1.5))}

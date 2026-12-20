@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "AeroTab Evergreen",
+  "description": "A tactile Aero-inspired browser frame to complement AeroTab.",
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_toolbar": "toolbar.png"
+    },
+    "colors": {
+      "frame": [
+        139,
+        203,
+        127
+      ],
+      "toolbar": [
+        219,
+        245,
+        205
+      ],
+      "tab_text": [
+        24,
+        70,
+        37
+      ],
+      "tab_background_text": [
+        24,
+        70,
+        37
+      ],
+      "bookmark_text": [
+        24,
+        70,
+        37
+      ],
+      "ntp_text": [
+        24,
+        70,
+        37
+      ],
+      "ntp_link": [
+        24,
+        70,
+        37
+      ],
+      "button_background": [
+        219,
+        245,
+        205
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.28,
+        0.54,
+        0.33
+      ]
+    }
+  }
+}

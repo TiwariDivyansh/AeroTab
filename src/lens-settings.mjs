@@ -24,6 +24,7 @@ export function mountLensSettings(){
     }
     renderList('lens-managed-sites',current.sites,'remove-site','No individually enabled websites.','Remove');
     renderList('lens-managed-exceptions',current.excluded,'remove-exception','No exceptions.','Remove');
+    renderList('lens-managed-looks',Object.keys(current.overrides),'reset-site-appearance','No custom site appearances.','Reset');
     find('lens-global-note').textContent=current.global?'All-site mode is active; individually listed sites may remain styled until it is turned off.':'Site access is granted only to the websites you select.';
   }
   async function change(action,extra={}){

@@ -40,7 +40,7 @@ export async function buildPackages(output=path.join(repo,'dist')){
   const files=[];
   async function save(name,items){const zip=makeZip(items),file=path.join(output,name);await fs.writeFile(file,zip);files.push({file,bytes:zip.length})}
   await save('AeroTab-'+manifest.version+'-original.zip',entries);
-  for(const name of ['crystal','aurora']){
+  for(const name of ['crystal','aurora','aqua','eco','metro','zen','dorfic']){
     const items=[],folder=path.join(repo,'browser-themes',name);
     for(const file of ['manifest.json','frame.png','toolbar.png'])await add(items,file,folder);
     await save('AeroTab-theme-'+name+'.zip',items);

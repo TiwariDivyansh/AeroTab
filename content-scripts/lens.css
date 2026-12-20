@@ -33,3 +33,21 @@ html[data-aerotab-lens][data-aerotab-style="glass"] :where(header[role="banner"]
 html[data-aerotab-lens]:has(:fullscreen) #aerotab-lens-frame{display:none!important}
 }
 @media print,(forced-colors:active){html[data-aerotab-lens] #aerotab-lens-frame{display:none!important}}
+/* A more pronounced late-2000s finish: layered specular reflection and tinted
+   inset shading on native buttons, without replacing their fill or icons. */
+@media screen and (forced-colors:none){
+html[data-aerotab-lens][data-aerotab-style="gloss"] #aerotab-lens-frame{
+  background:linear-gradient(180deg,rgba(var(--aerotab-lens-glow),.88) 0,rgba(var(--aerotab-lens-glow),.28) 3px,rgba(var(--aerotab-lens-rgb),.18) 8px,transparent 35px),linear-gradient(0deg,rgba(var(--aerotab-lens-rgb),.33),transparent 28px)!important;
+  box-shadow:inset 0 0 0 1px rgba(var(--aerotab-lens-glow),.95),inset 0 0 0 3px rgba(var(--aerotab-lens-rgb),.38),inset 0 0 34px rgba(var(--aerotab-lens-rgb),.25)!important;
+}
+html[data-aerotab-lens][data-aerotab-style="gloss"] :where(button:not([aria-label]):not([aria-expanded]):not([role]),input[type="button"],input[type="submit"],input[type="reset"]):not(:disabled){
+  border-radius:9px;
+  box-shadow:inset 0 1px 1px rgba(var(--aerotab-lens-glow),.9),inset 0 7px 9px rgba(var(--aerotab-lens-glow),.35),inset 0 -9px 12px rgba(var(--aerotab-lens-rgb),.28),0 1px 1px rgba(var(--aerotab-lens-rgb),.38),0 2px 6px rgba(var(--aerotab-lens-rgb),.22);
+}
+html[data-aerotab-lens][data-aerotab-style="gloss"] :where(header[role="banner"],body>header,nav[aria-label]){
+  box-shadow:inset 0 1px 0 rgba(var(--aerotab-lens-glow),.85),inset 0 -2px 0 rgba(var(--aerotab-lens-rgb),.4),0 3px 9px rgba(var(--aerotab-lens-rgb),.24);
+}
+html[data-aerotab-lens][data-aerotab-style="gloss"] :where(input[type="text"],input[type="search"],input:not([type]),textarea):not(:disabled):focus{
+  outline-color:rgb(var(--aerotab-lens-rgb));
+}
+}

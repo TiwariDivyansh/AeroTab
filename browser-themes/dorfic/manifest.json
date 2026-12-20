@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "AeroTab Dorfic",
+  "description": "A tactile Aero-inspired browser frame to complement AeroTab.",
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_toolbar": "toolbar.png"
+    },
+    "colors": {
+      "frame": [
+        47,
+        54,
+        106
+      ],
+      "toolbar": [
+        35,
+        39,
+        79
+      ],
+      "tab_text": [
+        243,
+        237,
+        255
+      ],
+      "tab_background_text": [
+        243,
+        237,
+        255
+      ],
+      "bookmark_text": [
+        243,
+        237,
+        255
+      ],
+      "ntp_text": [
+        243,
+        237,
+        255
+      ],
+      "ntp_link": [
+        243,
+        237,
+        255
+      ],
+      "button_background": [
+        35,
+        39,
+        79
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.66,
+        0.47,
+        0.57
+      ]
+    }
+  }
+}
