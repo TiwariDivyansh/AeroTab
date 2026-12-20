@@ -15,13 +15,35 @@ export function extractArticle(){
   }
   const clean=text=>text.replace(/\s+/g,' ').trim();
   function collect(root){
-    const out=[];let chars=0;
-    for(const el of root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote,pre')){
+    const out=[];let chars=0;let listGroup=0,lastList=null;
+    for(const el of root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,figcaption')){
       if(!visible(el)||el.parentElement?.closest('blockquote,pre,li'))continue;
       const kind=el.tagName.toLowerCase(),text=kind==='pre'?el.innerText.trim():clean(el.innerText||'');
       if(!text||text.length>20000||chars+text.length>350000||out.length>=1800)continue;
       if(['p','li'].includes(kind)&&el.querySelector('a')&&clean(Array.from(el.querySelectorAll('a')).map(a=>a.innerText).join(' ')).length>text.length*.8)continue;
-      out.push({kind,text});chars+=text.length;
+            const block={kind,text};
+      if(kind!=='pre'){
+        let cursor=0;const links=[];
+        for(const a of el.querySelectorAll('a[href]')){
+          if(!visible(a)||links.length>=100)continue;
+          const label=clean(a.innerText||'');if(!label)continue;
+          let url;try{url=new URL(a.href);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)continue}catch{continue}
+          const start=text.indexOf(label,cursor);if(start<0)continue;
+          cursor=start+label.length;links.push({start,end:cursor,href:url.href});
+        }
+        if(links.length)block.links=links;
+      }
+      if(kind==='li'){
+        const parent=el.parentElement;
+        if(parent!==lastList){listGroup++;lastList=parent}
+        if(parent?.tagName==='OL'){
+          const siblings=Array.from(parent.children).filter(n=>n.tagName==='LI'),index=siblings.indexOf(el);
+          let value=parent.hasAttribute('start')?Number(parent.getAttribute('start')):parent.reversed?siblings.length:1;
+          for(let i=0;i<=index;i++){if(siblings[i].hasAttribute('value'))value=Number(siblings[i].getAttribute('value'));else if(i>0)value+=parent.reversed?-1:1}
+          block.list={group:listGroup,ordered:true,value:Number.isFinite(value)?value:1};
+        }else block.list={group:listGroup,ordered:false};
+      }else lastList=null;
+      out.push(block);chars+=text.length;
     }
     return {blocks:out,chars}
   }
@@ -35,7 +57,7 @@ export function extractArticle(){
   if(meaningful<240)return null;
   return {title,blocks,url:location.href,lang:document.documentElement.lang||''};
 }
-const kinds=new Set(['h1','h2','h3','h4','h5','h6','p','li','blockquote','pre']);
+const kinds=new Set(['h1','h2','h3','h4','h5','h6','p','li','blockquote','pre','figcaption']);
 export const READER_PREFIX='aerotab.reader.';
 export function normalizeArticle(value){
   if(!value||typeof value.title!=='string'||!Array.isArray(value.blocks))throw Error('No readable article was found on this page.');
@@ -46,7 +68,22 @@ export function normalizeArticle(value){
     if(!block||!kinds.has(block.kind)||typeof block.text!=='string')continue;
     const text=block.text.trim().slice(0,20000);
     if(!text||length+text.length>350000)continue;
-    blocks.push({kind:block.kind,text});length+=text.length;
+        const cleanBlock={kind:block.kind,text};
+    if(Array.isArray(block.links)&&block.kind!=='pre'){
+      let cursor=0;const links=[];
+      for(const l of block.links.slice(0,100)){
+        if(!l||!Number.isInteger(l.start)||!Number.isInteger(l.end)||l.start<cursor||l.end<=l.start||l.end>text.length||typeof l.href!=='string'||l.href.length>4096)continue;
+        try{const u=new URL(l.href);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)continue;
+          links.push({start:l.start,end:l.end,href:u.href});cursor=l.end;
+        }catch{}
+      }
+      if(links.length)cleanBlock.links=links;
+    }
+    if(block.kind==='li'&&block.list&&Number.isInteger(block.list.group)){
+      cleanBlock.list={group:block.list.group,ordered:block.list.ordered===true};
+      if(cleanBlock.list.ordered&&Number.isSafeInteger(block.list.value))cleanBlock.list.value=block.list.value;
+    }
+    blocks.push(cleanBlock);length+=text.length;
   }
   if(length<240)throw Error('No readable article was found on this page.');
   return {title:value.title.trim().slice(0,300)||url.hostname,url:url.href,lang:typeof value.lang==='string'?value.lang.slice(0,35):'',blocks};

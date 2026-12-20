@@ -6,7 +6,7 @@
   <div class="identity"><img src="icons/icon-32.png" alt=""><span>Aero Reader</span></div>
   <div class="tools">
     <button id="smaller" title="Decrease text size" aria-label="Decrease text size">A−</button><button id="larger" title="Increase text size" aria-label="Increase text size">A+</button>
-    <button id="font" aria-pressed="false" title="Toggle sans-serif type">Aa</button>
+    <button id="width" aria-pressed="false" title="Toggle wider reading area">Width</button><button id="font" aria-pressed="false" title="Toggle sans-serif type">Aa</button>
     <button id="paper" aria-pressed="false" title="Toggle dark paper">◐</button>
     <button id="audio" disabled>Play ambience</button>
     <button id="return">Original page ↗</button>
@@ -16,7 +16,7 @@
 <main class="sheet" id="sheet">
   <div class="sheet-top"><span id="source"></span><span id="duration"></span></div>
   <h1 id="title">Opening article…</h1>
-  <article id="article"></article>
+  <details id="contents" hidden><summary>Contents</summary><nav id="contents-list" aria-label="Article contents"></nav></details><article id="article"></article>
   <div id="status" role="status"></div>
   <footer id="end" hidden><a id="original" href="#">Read on original site ↗</a></footer>
 </main>

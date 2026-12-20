@@ -25,6 +25,20 @@ export function createLensController(api){
       const config=resolveLens(changeLens(old,msg.action,null,msg.value),data[WORLD_KEY]);
       await api.storage.local.set({[LENS_KEY]:config});return config;
     }
+    if(['remove-site','remove-exception','disable-all'].includes(msg.action)){
+      const pattern=msg.pattern;
+      if(msg.action==='remove-site'&&!old.sites.includes(pattern))throw Error('This site is not in your Lens list.');
+      if(msg.action==='remove-exception'&&!old.excluded.includes(pattern))throw Error('This exception is not in your Lens list.');
+      const next=changeLens(old,msg.action,pattern,false);
+      if(msg.action==='disable-all'&&old.global)await api.permissions.remove({origins:ALL_WEB_ORIGINS}).catch(()=>false);
+      const removed=old.sites.filter(p=>!next.sites.includes(p));
+      if(removed.length&&!next.global){
+        const scripts=await api.scripting.getRegisteredContentScripts();
+        const unused=removed.filter(p=>!scripts.some(s=>s.id!==ids[0]&&s.matches?.includes(p)));
+        if(unused.length)await api.permissions.remove({origins:unused}).catch(()=>false);
+      }
+      return reconcile(next);
+    }
     const tab=Number.isInteger(msg.tabId)?await api.tabs.get(msg.tabId).catch(()=>null):null,pattern=sitePattern(tab?.url);
     if(msg.action==='global'&&msg.value===true&&!await api.permissions.contains({origins:ALL_WEB_ORIGINS}))throw Error('Permission is required for all-site styling.');
     if(msg.action==='site'&&msg.value===true&&(!pattern||!await api.permissions.contains({origins:[pattern]})))throw Error('Website permission is required.');
@@ -35,7 +49,7 @@ export function createLensController(api){
       const scripts=await api.scripting.getRegisteredContentScripts();
       const used=scripts.some(s=>s.id!==ids[0]&&s.matches?.includes(pattern));
       const broad=await api.permissions.contains({origins:ALL_WEB_ORIGINS});
-      if(!used&&!broad)await api.permissions.remove({origins:[pattern]});
+      if(!used&&!broad)await api.permissions.remove({origins:[pattern]}).catch(()=>false);
     }
     const config=await reconcile(next);
     if(tab&&lensEnabled(config,pattern)&&msg.value===true){

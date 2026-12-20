@@ -1,11 +1,12 @@
 {
   "name": "aerotab",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Frutiger Aero-inspired browser ambience and new tab",
   "scripts": {
     "test": "node --test",
     "test:browser": "node scripts/smoke-edge.mjs",
+    "package": "node scripts/package.mjs",
     "dev": "node serve.mjs",
     "preview": "node preview.mjs",
     "themes": "node generate-themes.mjs",

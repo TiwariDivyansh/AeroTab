@@ -85,3 +85,31 @@ test('Disabling Lens retains a host grant shared with another active skin',async
   await createLensController(api).change({action:'site',value:false,tabId:1});
   assert.equal(registered.length,1);assert.equal(registered[0].id,'aerotab-youtube');assert.deepEqual(removed,[]);
 });
+
+test('Lens manager can turn off all styling without removing grants used by deeper skins',async()=>{
+  const a='https://example.com/*',b='https://www.youtube.com/*';
+  let data={[LENS_KEY]:{global:true,sites:[a,b],excluded:[a]}},removed=[],unregistered=false;
+  const api={
+    storage:{local:{get:async()=>data,set:async v=>Object.assign(data,v)}},
+    permissions:{remove:async({origins})=>removed.push(...origins)},
+    scripting:{getRegisteredContentScripts:async filter=>filter?[{id:'aerotab-lens',matches:ALL_WEB_ORIGINS}]:[{id:'aerotab-lens'},{id:'aerotab-youtube',matches:[b]}],unregisterContentScripts:async()=>{unregistered=true}}
+  };
+  const lens=createLensController(api);
+  const result=await lens.change({action:'disable-all'});
+  assert.equal(result.global,false);assert.deepEqual(result.sites,[]);assert.deepEqual(result.excluded,[a]);
+  assert.ok(unregistered);assert.ok(removed.includes(a));assert.ok(!removed.includes(b));
+  await lens.change({action:'remove-exception',pattern:a});
+  assert.deepEqual((await lens.status()).excluded,[]);
+});
+
+test('World audio follows aesthetics only when opted in, without ever requesting playback',async()=>{
+  const {refreshWorldSound,WORLD_SOUND_KEY,AUDIO_WORLD_KEY}=await import('../src/audio-controller.mjs');
+  const {normalize}=await import('../src/state.mjs');
+  let prefs={[WORLD_SOUND_KEY]:false,[AUDIO_WORLD_KEY]:'aquamarine'},commands=[];
+  const api={storage:{local:{get:async()=>prefs}}},session={command:async msg=>{commands.push(msg);return {ok:true}}};
+  assert.equal(await refreshWorldSound(api,session),null);assert.deepEqual(commands,[]);
+  prefs[WORLD_SOUND_KEY]=true;await refreshWorldSound(api,session);
+  assert.deepEqual(commands,[{command:'select',soundId:'lagoon'}]);
+  assert.equal(normalize({theme:'evergreen',sound:'rain',soundFollowsWorld:true}).sound,'forest');
+  assert.equal(normalize({theme:'evergreen',sound:'rain',soundFollowsWorld:false}).sound,'rain');
+});

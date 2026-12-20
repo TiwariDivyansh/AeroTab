@@ -1,4 +1,5 @@
-import { WORLDS, LEGACY } from './worlds.mjs';
+import { WORLDS, LEGACY, FEATURED } from './worlds.mjs';
+import {getSound,getWorldSound} from './audio.mjs';
 
 const KEY='aerotab.v2.';
 export const ENGINES={
@@ -31,9 +32,9 @@ export function moveBookmark(bookmarks,id,delta){
   const next=[...bookmarks];[next[index],next[target]]=[next[target],next[index]];return next;
 }
 export const DEFAULTS={
-  theme:'aero-tech-globe',userName:'',use24Hour:false,motion:true,highContrastBackplates:false,
+  theme:FEATURED[0].id,userName:'',use24Hour:false,motion:true,highContrastBackplates:false,
   artworkFit:'cover',artworkPosition:'center',
-  engine:'google',sound:'clear-skies',soundVolume:.35,weatherLocation:null,weatherUnit:'metric',
+  engine:'google',sound:'clear-skies',soundFollowsWorld:false,soundVolume:.35,weatherLocation:null,weatherUnit:'metric',
   layout:{...DEFAULT_LAYOUT},bookmarks:[],tasks:[],focusText:'',lastFocusDate:'',stickyNotesContent:'',diaryEntries:[]
 };
 const string=(v,max=200)=>typeof v==='string'?v.slice(0,max):'';
@@ -66,7 +67,7 @@ export function normalize(data={}){
   out.focusText=string(d.focusText,180);out.lastFocusDate=string(d.lastFocusDate,40);
   out.stickyNotesContent=string(d.stickyNotesContent,20000);
   if(Object.hasOwn(ENGINES,d.engine))out.engine=d.engine;
-  out.sound=string(d.sound,60)||DEFAULTS.sound;
+  out.soundFollowsWorld=d.soundFollowsWorld===true;out.sound=out.soundFollowsWorld?getWorldSound(out.theme).id:getSound(string(d.sound,60)||DEFAULTS.sound).id;
   out.soundVolume=finite(d.soundVolume,0,1,DEFAULTS.soundVolume);
   if(d.weatherUnit==='imperial')out.weatherUnit='imperial';
   const loc=d.weatherLocation;

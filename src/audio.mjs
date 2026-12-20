@@ -1,3 +1,5 @@
+import {INCLUDE_LEGACY} from './edition.mjs';
+import {getWorld} from './worlds.mjs';
 // Original soundscapes, plus the repository's existing personal music collection.
 export const SOUNDS=[
   {id:'clear-skies',name:'Clear skies',description:'Water & crystalline chords',icon:'◈',type:'water',music:true},
@@ -11,8 +13,12 @@ export const TRACKS=[
   {id:'legacy-lease',name:'LEASE',description:'Takeshi Abo (legacy file)',file:'sounds/takeshi_abo_lease.mp3',icon:'♫'},
   {id:'legacy-clear',name:'Clear Skies',description:'PrismCorp Virtual Enterprises (legacy file)',file:'sounds/prismcorp_clear_skies.mp3',icon:'♫'},
   {id:'legacy-lotus',name:'Lotus Waters',description:'Yume 2kki (legacy file)',file:'sounds/yume_2kki_lotus_waters.mp3',icon:'♫'}
-];
+].filter(()=>INCLUDE_LEGACY);
 export const getSound=id=>[...SOUNDS,...TRACKS].find(s=>s.id===id)||SOUNDS[0];
+const genreSound={'Frutiger Aero':'clear-skies','Frutiger Aqua':'lagoon','Frutiger Eco':'forest','Dark Aero':'aurora','Frutiger Metro':'aurora','Frutiger Zen':'rain','Dorfic':'aurora'};
+export function getWorldSound(id){
+  const w=getWorld(id);return getSound(w.dark&&w.genre==='Frutiger Aero'?'aurora':genreSound[w.genre]);
+}
 export class AmbientAudio{
   constructor(audio,onChange){this.audio=audio;this.onChange=onChange;this.sound=SOUNDS[0];this.volume=.35;this.playing=false;this.nodes=[];this.timer=null;this.context=null;this.customURL=null;this.sequence=0;audio.loop=true;audio.addEventListener('pause',()=>{if(this.sound.file){this.playing=false;this.onChange()}});audio.addEventListener('play',()=>{if(this.sound.file){this.playing=true;this.onChange()}});audio.addEventListener('error',()=>{this.playing=false;this.onChange()})}
   setVolume(n){this.volume=Math.min(1,Math.max(0,n));this.audio.volume=this.volume;if(this.master)this.master.gain.setTargetAtTime(this.volume*.6,this.context.currentTime,.12)}

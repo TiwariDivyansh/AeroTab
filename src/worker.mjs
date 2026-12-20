@@ -28,7 +28,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
 });
 import {createLensController} from './lens-controller.mjs';
 import {WORLD_KEY,lensEnabled} from './lens.mjs';
-import {createAudioController} from './audio-controller.mjs';
+import {createAudioController,refreshWorldSound,WORLD_SOUND_KEY} from './audio-controller.mjs';
 const lens=createLensController(chrome),session=createAudioController(chrome);
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(sender.id!==chrome.runtime.id)return false;
@@ -47,3 +47,5 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
 chrome.tabs.onRemoved.addListener(id=>reader.close(id).catch(()=>{}));
 
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes[WORLD_KEY])lens.refreshWorld().catch(console.error)});
+
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes[WORLD_KEY]||changes[WORLD_SOUND_KEY]))refreshWorldSound(chrome,session).catch(console.error)});

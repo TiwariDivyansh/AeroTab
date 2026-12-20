@@ -1,3 +1,4 @@
+import {getWorldSound} from './audio.mjs';
 export function createAudioController(api){
   let queue=Promise.resolve();
   async function run(msg){
@@ -12,4 +13,12 @@ export function createAudioController(api){
     return result;
   }
   return {command(msg){const result=queue.then(()=>run(msg));queue=result.catch(()=>{});return result}}
+}
+
+export const WORLD_SOUND_KEY='aerotab.v2.soundFollowsWorld';
+export const AUDIO_WORLD_KEY='aerotab.v2.theme';
+export async function refreshWorldSound(api,session){
+  const prefs=await api.storage.local.get([WORLD_SOUND_KEY,AUDIO_WORLD_KEY]);
+  if(prefs[WORLD_SOUND_KEY]!==true)return null;
+  return session.command({command:'select',soundId:getWorldSound(prefs[AUDIO_WORLD_KEY]).id});
 }

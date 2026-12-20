@@ -34,6 +34,9 @@ export function changeLens(config,action,pattern,value){
   if(action==='global')c.global=value===true;
   else if(action==='palette'){if(!LENS_PALETTES.includes(value))throw Error('Unknown palette');c.palette=value}
   else if(action==='style'){if(!LENS_STYLES.includes(value))throw Error('Unknown glass style');c.style=value}
+  else if(action==='remove-site'&&validPattern(pattern))c.sites=c.sites.filter(p=>p!==pattern);
+  else if(action==='remove-exception'&&validPattern(pattern))c.excluded=c.excluded.filter(p=>p!==pattern);
+  else if(action==='disable-all'){c.global=false;c.sites=[]}
   else if(action==='site'&&validPattern(pattern)){
     if(c.global)c.excluded=value===true?c.excluded.filter(p=>p!==pattern):[...c.excluded,pattern];
     else c.sites=value===true?[...c.sites,pattern]:c.sites.filter(p=>p!==pattern);

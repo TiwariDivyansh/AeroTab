@@ -1,3 +1,4 @@
+import {INCLUDE_LEGACY} from './edition.mjs';
 // Hand-authored, deterministic Canvas artwork. No downloaded or generative-AI imagery.
 export const WORLDS = [
   { id:'clearwater',name:'Clearwater',genre:'Frutiger Aero',mode:'lake',dark:false,accent:'#007b9c',preview:'linear-gradient(160deg,#159fe2,#dbffff 48%,#84d21a 49%,#09a9c6)',palette:['#148bd6','#95e1fa','#e7fff3','#49b947','#167c64','#048fae'] },
@@ -20,10 +21,10 @@ export const LEGACY = [
   {id:'dark-aero',name:'Dark glass',genre:'Dark Aero',file:'dark-aero-ultimate.png',dark:true},
   {id:'dorfic-strands',name:'Organic strands',genre:'Dorfic',file:'dorfic-strands.png',dark:true},
   {id:'metro-zune',name:'Metro',genre:'Frutiger Metro',file:'frutiger-metro-zune.png',dark:true}
-].map(w=>({...w,accent:w.dark?'#a6fff2':'#057c99',thumb:'wallpapers/thumbs/'+w.id+'.jpg',
+].filter(()=>INCLUDE_LEGACY).map(w=>({...w,accent:w.dark?'#a6fff2':'#057c99',thumb:'wallpapers/thumbs/'+w.id+'.jpg',
   optimized:['aero-tech-globe','aqua-reef','aqua-pool','bliss-4k'].includes(w.id)?'wallpapers/optimized/'+w.id+'.jpg':null,
   preview:'url("wallpapers/thumbs/'+w.id+'.jpg") center / cover'}));
-export const FEATURED=LEGACY.slice(0,6);
+export const FEATURED=(LEGACY.length?LEGACY:WORLDS).slice(0,6);
 export const ALL_WORLDS=[...LEGACY,...WORLDS];
 export const getWorld = id => ALL_WORLDS.find(w=>w.id===id)||FEATURED[0];
 const TAU = Math.PI*2;

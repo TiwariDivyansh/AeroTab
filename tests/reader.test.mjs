@@ -30,3 +30,15 @@ test('Reader does not open a tab or retain content if the page is not readable',
   const api={scripting:{executeScript:async()=>[{result:null}]},storage:{session:{set:async()=>assert.fail('No snapshot should be stored')}},tabs:{create:async()=>assert.fail('No tab should be created')}};
   await assert.rejects(createReaderController(api).open(1),/No readable article/);
 });
+
+test('Reader keeps only bounded, non-overlapping safe HTTP links and ordered-list metadata',()=>{
+  const text='Read the guide and more information. '.repeat(12);
+  const a=normalizeArticle({...article,blocks:[{kind:'p',text,links:[
+    {start:9,end:14,href:'https://example.com/guide'},
+    {start:1,end:5,href:'https://example.com/overlap'},
+    {start:15,end:18,href:'javascript:alert(1)'},
+    {start:19,end:23,href:'https://user:password@example.com'}
+  ]},{kind:'li',text:'Third item',list:{group:1,ordered:true,value:3}}]});
+  assert.deepEqual(a.blocks[0].links,[{start:9,end:14,href:'https://example.com/guide'}]);
+  assert.deepEqual(a.blocks[1].list,{group:1,ordered:true,value:3});
+});

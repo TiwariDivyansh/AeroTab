@@ -16,3 +16,15 @@ html.dark{color-scheme:dark;--paper:#16303bf5;--ink:#eaf6f5;--muted:#a4c9d4;--ru
 html.sans{--body-type:"Segoe UI",Arial,sans-serif}
 @media(max-width:680px){.toolbar{align-items:flex-start;flex-direction:column;gap:6px;padding:9px 12px}.tools{justify-content:flex-start}.sheet{width:calc(100% - 20px);margin:18px auto;padding:24px 20px}.identity{font-size:14px}}
 @media print{#scenery,.toolbar,.sheet-top,footer{display:none}.sheet{border:0;box-shadow:none;margin:0;padding:0;width:100%;background:white;color:black}article{color:black}}
+html.wide .sheet{width:min(1020px,calc(100% - 40px))}
+#contents{border:1px solid var(--rule);border-radius:9px;background:color-mix(in srgb,var(--paper),var(--accent) 4%);padding:12px 16px;margin:0 0 26px;font-size:14px}
+#contents summary{cursor:pointer;color:var(--accent);font-weight:600}
+#contents nav{display:grid;gap:7px;margin-top:12px;max-height:260px;overflow:auto}
+#contents nav a{text-decoration:none;line-height:1.45;color:var(--ink)}
+#contents nav a:hover{text-decoration:underline;color:var(--accent)}
+#contents nav :is(.level-3,.level-4,.level-5,.level-6){padding-left:15px}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:100px}article ol{padding-left:1.5em;margin:1em 0}
+article figcaption{color:var(--muted);font-size:.85em;font-style:italic;border-left:2px solid var(--rule);padding-left:1em;margin-bottom:1em}
+article a{overflow-wrap:anywhere}
+@media(max-width:680px){html.wide .sheet{width:calc(100% - 20px)}article :is(h2,h3,h4,h5,h6){scroll-margin-top:130px}}
+@media print{#contents{display:none}}

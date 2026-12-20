@@ -1,3 +1,4 @@
+import {mountLensSettings} from './lens-settings.mjs';
 import { WORLDS,LEGACY,FEATURED,ALL_WORLDS,getWorld,renderWorld,Atmosphere } from './worlds.mjs';
 import { Store,normalize,safeURL,searchTarget,id,localDate,download,isExtension,LAYOUT_PRESETS,moveBookmark } from './state.mjs';
 import {SessionAudio} from './session-audio.mjs';
@@ -17,8 +18,8 @@ function updateWorld(){
   const current=ALL_WORLDS.indexOf(w),next=ALL_WORLDS[(current+1)%ALL_WORLDS.length];$('world-count').textContent=(current+1)+' of '+ALL_WORLDS.length;$('next-world').style.setProperty('--preview',next.preview);$('next-world').title='Next world: '+next.name;scene.set(w,customWallpaper);
   document.querySelectorAll('.theme-card').forEach(btn=>{const selected=btn.dataset.world===w.id&&!customWallpaper;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});
 }
-async function selectWorld(w){customWallpaper='';try{localStorage.removeItem('aerotab_v2_wallpaper')}catch{}await save({theme:w.id});updateWorld()}
-function makeWorldCards(){
+async function selectWorld(w){customWallpaper='';try{localStorage.removeItem('aerotab_v2_wallpaper')}catch{}await save({theme:w.id});updateWorld();if(state.soundFollowsWorld)await syncWorldSound()}
+function makeWorldCards(){if(!LEGACY.length)$('archive-collection').hidden=true;
   if(worldCardsReady)return;
   worldCardsReady=true;
   for(const genre of new Set(ALL_WORLDS.map(w=>w.genre))){const option=element('option','',genre);option.value=genre;$('world-filter').append(option)}
@@ -33,6 +34,7 @@ function filterWorlds(){
   for(const card of document.querySelectorAll('.theme-card'))card.hidden=filter!=='all'&&card.dataset.genre!==filter;
   for(const id of ['archive-collection','living-collection'])$(id).hidden=!$(id).querySelector('.theme-card:not([hidden])');
 }
+let lensSettings;
 function openPanel(name){
   if(!['worlds','sound','focus','links','settings'].includes(name))name='settings';
   const wasClosed=$('panel').hidden;
@@ -40,7 +42,7 @@ function openPanel(name){
   activePanel=name;document.body.dataset.panel=name;$('panel-title').textContent={worlds:'Worlds',sound:'Sound',focus:'Focus',links:'Quick links',settings:'Customize'}[name];
   document.querySelectorAll('.panel-page').forEach(p=>p.hidden=p.id!==name+'-panel');document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===name));b.setAttribute('role','tab');b.setAttribute('aria-controls',b.dataset.tab+'-panel')});
   document.querySelector('.panel-tabs').setAttribute('role','tablist');document.querySelector('.panel-scroll').scrollTop=0;
-  if(name==='worlds'){makeWorldCards();renderArtworkControls()}if(name==='focus')renderFocus();if(name==='links'){renderLinkManager();renderLayoutControls()}if(name==='settings'){renderSettings();syncSites()}
+  if(name==='worlds'){makeWorldCards();renderArtworkControls()}if(name==='focus')renderFocus();if(name==='links'){renderLinkManager();renderLayoutControls()}if(name==='settings'){renderSettings();syncSites();lensSettings?.refresh()}
   if(wasClosed)$('close-panel').focus()
 }
 function closePanel(){if($('panel').hidden)return;$('panel').hidden=true;$('panel-backdrop').hidden=true;$('shell').inert=false;activePanel='';delete document.body.dataset.panel;if(previousFocus?.isConnected&&!previousFocus.closest('[hidden]'))previousFocus.focus();else $('open-settings').focus()}
@@ -97,10 +99,11 @@ function renderArtworkControls(){
 }
 function updateAppearance(){document.body.dataset.motion=String(state.motion);document.body.dataset.contrast=String(state.highContrastBackplates);scene.setMotion(state.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches);applyLayout();renderArtworkControls()}
 function renderSettings(){$('name').value=state.userName;$('time-format').checked=state.use24Hour;$('motion').checked=state.motion;$('contrast').checked=state.highContrastBackplates;$('weather-unit').value=state.weatherUnit;$('city').value=state.weatherLocation?.name||'';renderLayoutControls()}
+async function syncWorldSound(){if(audio.sound.id!==state.sound)try{await audio.select(getSound(state.sound))}catch(e){toast(e.message)}renderSound()}
 function renderSound(){
-  const s=audio.sound;$('volume').value=audio.volume;$('ambient-title').textContent=s.name;$('ambient-status').textContent=(s.file?'Music':'Ambient sound')+' · '+(audio.playing?'playing':'paused');$('sound-hero-name').textContent=s.name;$('sound-hero-label').textContent=s.description;$('sound-toggle').textContent=audio.playing?'Pause':'Play';$('play-symbol').textContent=audio.playing?'Ⅱ':'▶';$('waveform').classList.toggle('playing',audio.playing);document.querySelectorAll('.preset-button').forEach(b=>{b.classList.toggle('active',b.dataset.sound===s.id);b.setAttribute('aria-pressed',String(b.dataset.sound===s.id))})
+  const s=audio.sound;$('sound-follow-world').checked=state.soundFollowsWorld;$('volume').value=audio.volume;$('ambient-title').textContent=s.name;$('ambient-status').textContent=(s.file?'Music':'Ambient sound')+' · '+(audio.playing?'playing':'paused');$('sound-hero-name').textContent=s.name;$('sound-hero-label').textContent=s.description;$('sound-toggle').textContent=audio.playing?'Pause':'Play';$('play-symbol').textContent=audio.playing?'Ⅱ':'▶';$('waveform').classList.toggle('playing',audio.playing);document.querySelectorAll('.preset-button').forEach(b=>{b.classList.toggle('active',b.dataset.sound===s.id);b.setAttribute('aria-pressed',String(b.dataset.sound===s.id))})
 }
-function makeSoundButtons(){for(const [list,box] of [[SOUNDS,$('sound-presets')],[TRACKS,$('legacy-tracks')]])for(const s of list){const b=element('button','preset-button');b.type='button';b.dataset.sound=s.id;const copy=element('span','preset-copy');copy.append(element('strong','',s.name),element('small','',s.description));b.append(element('span','preset-icon',s.icon),copy);b.addEventListener('click',async()=>{try{await audio.select(s);await save({sound:s.id});renderSound()}catch(e){toast(e.message)}});box.append(b)}}
+function makeSoundButtons(){if(!TRACKS.length)$('legacy-tracks').closest('details').hidden=true;for(const [list,box] of [[SOUNDS,$('sound-presets')],[TRACKS,$('legacy-tracks')]])for(const s of list){const b=element('button','preset-button');b.type='button';b.dataset.sound=s.id;const copy=element('span','preset-copy');copy.append(element('strong','',s.name),element('small','',s.description));b.append(element('span','preset-icon',s.icon),copy);b.addEventListener('click',async()=>{try{await save({sound:s.id,soundFollowsWorld:false});await audio.select(s);renderSound()}catch(e){toast(e.message)}});box.append(b)}}
 async function toggleAudio(){try{await audio.toggle()}catch(e){toast(e.message)}}
 let weatherRequest=0;
 async function refreshWeather(force=false){
@@ -129,8 +132,9 @@ function bind(){
   document.querySelectorAll('[data-panel],[data-tab]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel||b.dataset.tab)));$('close-panel').addEventListener('click',closePanel);$('panel-backdrop').addEventListener('click',closePanel);document.addEventListener('keydown',keyHandler);
   $('scenic').addEventListener('click',()=>scenic(true));$('leave-scenic').addEventListener('click',()=>scenic(false));$('next-world').addEventListener('click',()=>selectWorld(ALL_WORLDS[(ALL_WORLDS.findIndex(w=>w.id===state.theme)+1)%ALL_WORLDS.length]));
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,textarea,select,#panel,label,summary')&&!activePanel)scene.ripple(e.clientX,e.clientY)});
+  $('sound-follow-world').addEventListener('change',async e=>{const follow=e.target.checked;await save({soundFollowsWorld:follow,sound:state.sound});if(follow)await syncWorldSound();else renderSound()});
   $('sound-quick').addEventListener('click',toggleAudio);$('sound-toggle').addEventListener('click',toggleAudio);$('volume').addEventListener('input',()=>{audio.setVolume(Number($('volume').value));save({soundVolume:audio.volume})});
-  $('audio-input').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{await audio.loadFile(f);renderSound()}catch(err){toast(err.message)}e.target.value=''});
+  $('audio-input').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{await save({sound:state.sound,soundFollowsWorld:false});await audio.loadFile(f);renderSound()}catch(err){toast(err.message)}e.target.value=''});
   $('name').addEventListener('input',()=>{save({userName:$('name').value});updateClock()});for(const [input,key] of [['time-format','use24Hour'],['motion','motion'],['contrast','highContrastBackplates']])$(input).addEventListener('change',()=>{save({[key]:$(input).checked});updateAppearance()});
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',updateAppearance);
   $('bookmark-form').addEventListener('submit',async e=>{e.preventDefault();const url=safeURL($('bookmark-url').value);if(!url){toast('Enter a valid HTTP or HTTPS URL.');return}const label=$('bookmark-label').value.trim()||new URL(url).hostname.replace(/^www\./,'').slice(0,40);if(!editingLink&&state.bookmarks.length>=40){toast('You can save up to 40 links.');return}const bookmarks=editingLink?state.bookmarks.map(b=>b.id===editingLink?{...b,label,url}:b):[...state.bookmarks,{id:id(),label,url}];await save({bookmarks});cancelLinkEdit();renderLinks();renderLinkManager();applyLayout()});$('bookmark-cancel').addEventListener('click',cancelLinkEdit);
@@ -152,13 +156,13 @@ async function applyState(){updateWorld();updateAppearance();renderLinks();$('en
 async function init(){
   try{state=await store.load()}catch{state=normalize();toast('Storage is unavailable. Changes may not be saved.')}
   try{const image=localStorage.getItem('aerotab_v2_wallpaper')||localStorage.getItem('aerotab_custom_wallpaper');if(image?.startsWith('data:image/'))customWallpaper=image}catch{}
-  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=isExtension()?new SessionAudio($('local-audio'),renderSound):new AmbientAudio($('local-audio'),renderSound);await audio.init?.(getSound(state.sound),state.soundVolume);makeSoundButtons();bind();await applyState();setInterval(updateClock,1000);
+  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=isExtension()?new SessionAudio($('local-audio'),renderSound):new AmbientAudio($('local-audio'),renderSound);await audio.init?.(getSound(state.sound),state.soundVolume);makeSoundButtons();lensSettings=mountLensSettings();bind();await applyState();setInterval(updateClock,1000);
   const initialPanel=new URLSearchParams(location.search).get('panel');if(['worlds','sound','focus','links','settings'].includes(initialPanel))openPanel(initialPanel);
   store.subscribe(partial=>{
     const old=state;state=normalize({...state,...partial});if(old.theme!==state.theme){customWallpaper='';updateWorld()}if(old.userName!==state.userName||old.use24Hour!==state.use24Hour||old.motion!==state.motion||old.highContrastBackplates!==state.highContrastBackplates)updateAppearance();
     if(JSON.stringify(old.layout)!==JSON.stringify(state.layout)){applyLayout();renderLayoutControls();if(old.layout.weather!==state.layout.weather)refreshWeather()}
     if(old.artworkFit!==state.artworkFit||old.artworkPosition!==state.artworkPosition)renderArtworkControls();
-    if(JSON.stringify(old.bookmarks)!==JSON.stringify(state.bookmarks)){renderLinks();applyLayout();if(activePanel==='links')renderLinkManager()}if(audio instanceof SessionAudio&&!audio.localMode&&!audio.playing){if(old.sound!==state.sound){audio.sound=getSound(state.sound);renderSound()}if(old.soundVolume!==state.soundVolume){audio.volume=state.soundVolume;$('volume').value=audio.volume}}if(old.engine!==state.engine)$('engine').value=state.engine;
+    if(JSON.stringify(old.bookmarks)!==JSON.stringify(state.bookmarks)){renderLinks();applyLayout();if(activePanel==='links')renderLinkManager()}if(audio instanceof SessionAudio&&!audio.localMode&&!audio.playing){if(old.sound!==state.sound){audio.sound=getSound(state.sound);renderSound()}if(old.soundVolume!==state.soundVolume){audio.volume=state.soundVolume;$('volume').value=audio.volume}}if(old.soundFollowsWorld!==state.soundFollowsWorld)renderSound();if(!isExtension()&&state.soundFollowsWorld&&old.sound!==state.sound)syncWorldSound();if(old.engine!==state.engine)$('engine').value=state.engine;
   });
 }
 init().catch(e=>{console.error('AeroTab initialization failed',e);toast('AeroTab could not initialize. See browser console for details.')});

@@ -2,7 +2,7 @@
 
 Bring back the optimistic, glossy, nature-meets-technology look of the late 2000s. AeroTab is a lightweight, local-first Frutiger Aero experience for Chromium browsers.
 
-**This is the v2 design preview**, not a Chrome Web Store release.
+**v2.2 design preview** — no store installation required.
 
 ## What is different in v2?
 
@@ -11,7 +11,7 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - Add, edit, reorder, hide or remove quick links. Presets do not delete your personal data.
 - Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds. Filter by aesthetic and choose image fit and alignment; each aesthetic changes the color of the glass materials too.
 - Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
-- Five locally synthesized ambient soundscapes, the original collection of music, and the option to play your own audio file.
+- Five locally synthesized ambient soundscapes with optional world-matching, the inherited music collection in the development preview, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
 - Two standalone browser appearance themes: Crystal Glass and Midnight Aurora.
 - Aero Lens: optional ambient website styling with soft halo or Aero glass finishes, seven palettes that can automatically match your chosen world, and per-site exceptions. Deeper Google and YouTube skins are also available.
@@ -29,6 +29,10 @@ No account, analytics, build framework, or runtime dependencies. Existing settin
 
 To use the browser's own new tab again, disable AeroTab in Extensions.
 
+### Build the lightweight original-only edition
+
+Run `npm run package` (Node.js 20+). It produces `dist/AeroTab-2.2.0-original.zip` (roughly 95 KB) plus two companion theme ZIPs. Extract the extension ZIP and select its folder in **Load unpacked**. This edition contains six original living worlds, five original soundscapes, our transparent icon and all browser features; it deliberately excludes the inherited artwork and music whose redistribution terms still need verification. You can import your own wallpaper and audio locally. The full development preview keeps the classic gallery.
+
 ### Preview without installing
 
 With Node.js 20 or newer, from the repository folder:
@@ -45,17 +49,17 @@ The companion themes are separate packages, not required by the extension. Load 
 
 ## Browse with AeroTab
 
-Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, choose a glass finish, and select a glass color or let Aero Lens match your world automatically. The stronger glass finish adds specular edges to supported native controls and header surfaces without replacing site colors, layouts, or interaction. In all-site mode, turn off the current site's switch to make an exception. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
+Open the toolbar popup on any normal website. Start an ambient session, enable Aero Lens for that site or all websites, choose a glass finish, and select a glass color or let Aero Lens match your world automatically. The stronger glass finish adds specular edges to supported native controls and header surfaces without replacing site colors, layouts, or interaction. In all-site mode, turn off the current site's switch to make an exception. Manage granted sites and exceptions centrally under **Customize → Settings → Aero Lens access**, or turn Lens off everywhere. Other already-open tabs may need a refresh. Lens does not replace a site's layout, and browser settings, extension store pages, PDFs and other privileged surfaces may be unavailable. For stronger native browser appearance, use a companion theme separately.
 
 ### Aero Reader
 
-On an article or other text-heavy page, select **Read this page in Aero** in the toolbar popup. The Reader opens a separate, scenery-backed page with adjustable text size, serif/sans type, light/dark paper, reading progress and the shared ambience control. It extracts visible text only, not the original HTML or hidden content; interactive elements, images, tables and links within the article are not preserved. The original page stays open and accessible. Extracted text stays in temporary browser session storage, is removed when its Reader tab closes, and is never sent to a server. Some webpages do not provide a readable article.
+On an article or other text-heavy page, select **Read this page in Aero** in the toolbar popup. The Reader opens a separate, scenery-backed page with adjustable text size, serif/sans type, light/dark paper, reading progress and the shared ambience control. It extracts visible text and safe HTTP(S) links, preserves ordered lists and section navigation, and offers a wider reading layout. It does not copy original HTML, hidden content, interactive elements, images or tables. The original page stays open and accessible. Extracted text stays in temporary browser session storage, is removed when its Reader tab closes, and is never sent to a server. Some webpages do not provide a readable article.
 
 ## Privacy and performance
 
 Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Aero Lens is off by default. Pin the AeroTab toolbar icon to enable the effect on the current website or explicitly grant optional access to all websites. The Lens script does not inspect page content or transmit browsing data; it stores only chosen site origins and appearance preferences. Turn off all-site mode to remove broad access. Individual grants can be managed in the browser extension settings.
 
-The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in. In the installed extension, bundled tracks and synthesized sounds run in a shared offscreen document so playback can continue when you leave or close the starting tab. Pause it from any new tab or the toolbar. Imported audio remains local to its tab. Playback does not auto-start on browser restart.
+The decorative canvas is independent of navigation and stops rendering when hidden. Audio is opt-in. In the installed extension, bundled tracks and synthesized sounds run in a shared offscreen document so playback can continue when you leave or close the starting tab. Pause it from any new tab or the toolbar. Turn on **Match sound to my world** to select a complementary ambient track whenever you change scenery; it will not start paused or stopped audio. Imported audio remains local to its tab. Playback does not auto-start on browser restart.
 
 Gallery thumbnails are low-resolution local copies of the existing art; larger originals also have efficient 2560-pixel display copies for typical screens. Original files remain available for high-resolution displays. To regenerate these on Windows, run `./generate-thumbnails.ps1` from the repository folder.
 
@@ -66,11 +70,12 @@ npm test
 npm run preview
 npm run themes
 npm run icons
+npm run package
 # optional Windows browser smoke test (installed Microsoft Edge, Node 22+)
 npm run test:browser
 ```
 
-The optional browser smoke test creates a temporary Edge profile and extension copy, adding a loopback-only permission to a synthetic article fixture. It checks actual new-tab rendering, Lens injection, world synchronization, Reader extraction, audio persistence and the toolbar. It does not alter your browser or test the native permission prompt. Set `AERO_QA_SCREENSHOT_DIR` to capture local screenshots.
+The optional browser smoke test creates a temporary Edge profile and extension copy, adding a loopback-only permission to a synthetic article fixture. It checks actual new-tab rendering, Lens injection, world synchronization, Reader extraction, audio persistence and the toolbar. It does not alter your browser or test the native permission prompt. Set `AERO_QA_ORIGINAL=1` to exercise the original-only edition. Set `AERO_QA_SCREENSHOT_DIR` to capture local screenshots.
 
 - `src/worlds.mjs`: scene catalog, procedural art, and atmospheric effects
 - `src/aero.css`: visual system, layout and responsive design
