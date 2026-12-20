@@ -33,8 +33,12 @@ function gradient(ctx,x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,
 function glow(ctx,x,y,r,color,alpha=1){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
 function ellipse(ctx,x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fillStyle=fill;ctx.fill()}
 function softCloud(ctx,x,y,w,h,rand){
-  ctx.save();ctx.globalAlpha=.82;
-  for(let i=0;i<12;i++){const px=x+(rand()-.5)*w*.95,py=y+(rand()-.5)*h*.5,rx=w*(.14+rand()*.15),ry=h*(.25+rand()*.27);const g=ctx.createRadialGradient(px,py-ry*.3,0,px,py,rx);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.55,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.save();ctx.translate(px,py);ctx.scale(1,ry/rx);ctx.translate(-px,-py);ellipse(ctx,px,py,rx,rx,g);ctx.restore()}
+  ctx.save();ctx.globalAlpha=.88;
+  const puffs=[];
+  for(let i=0;i<30;i++){const u=rand()-.5,px=x+u*w,py=y-h*(.08+.36*Math.cos(u*Math.PI))+(rand()-.5)*h*.42,rx=w*(.045+rand()*.11),ry=h*(.19+rand()*.26);puffs.push({px,py,rx,ry})}
+  // Layer a blue-grey underside and irregular illuminated cloud lobes.
+  for(const {px,py,rx,ry} of puffs){ctx.save();ctx.translate(px,py+ry*.22);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(118,174,202,.28)');g.addColorStop(1,'rgba(118,174,202,0)');ellipse(ctx,0,0,rx,rx,g);ctx.restore()}
+  for(const {px,py,rx,ry} of puffs){ctx.save();ctx.translate(px,py);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(-rx*.25,-rx*.24,rx*.08,0,0,rx);g.addColorStop(0,'rgba(255,255,255,.94)');g.addColorStop(.5,'rgba(248,254,255,.74)');g.addColorStop(.82,'rgba(230,247,255,.28)');g.addColorStop(1,'rgba(224,245,255,0)');ellipse(ctx,0,0,rx,rx,g);ctx.restore()}
   ctx.restore()
 }
 // Actual material cues: rim lighting, refraction bands, specular highlight, caustic reflection.
@@ -52,7 +56,7 @@ export function bubble(ctx,x,y,r,opacity=1,globe=false){
     for(const q of [-.66,-.43,0,.43,.66]){ctx.beginPath();ctx.ellipse(0,0,Math.max(.05,Math.abs(q)),.94,0,0,TAU);ctx.stroke()}
     for(const q of [-.62,-.32,0,.32,.62]){ctx.beginPath();ctx.ellipse(0,q,Math.sqrt(1-q*q)*.94,.12*(1-Math.abs(q)),0,0,TAU);ctx.stroke()}
     const land=gradient(ctx,-.6,-.7,.8,.7,[[0,'#dfff93'],[.4,'#8ce542'],[.72,'#38bd64'],[1,'#0a8266']]);
-    const shape=(points)=>{ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=land;ctx.fill();ctx.strokeStyle='#e0ffb28c';ctx.lineWidth=.014;ctx.stroke()};
+    const shape=(points)=>{ctx.beginPath();const last=points.at(-1);ctx.moveTo((last[0]+points[0][0])/2,(last[1]+points[0][1])/2);points.forEach(([a,b],i)=>{const n=points[(i+1)%points.length];ctx.quadraticCurveTo(a,b,(a+n[0])/2,(b+n[1])/2)});ctx.closePath();ctx.fillStyle=land;ctx.fill();ctx.strokeStyle='#e0ffb28c';ctx.lineWidth=.009;ctx.stroke()};
     // Stylized original continental forms, deliberately not a copy of a map asset.
     shape([[-.88,-.40],[-.66,-.63],[-.46,-.68],[-.29,-.55],[-.09,-.58],[.02,-.42],[-.10,-.28],[-.24,-.24],[-.32,-.05],[-.47,.02],[-.55,-.18],[-.76,-.23]]);
     shape([[-.43,.06],[-.24,.1],[-.10,.29],[-.17,.53],[-.39,.8],[-.47,.61],[-.42,.41],[-.55,.25]]);
@@ -72,14 +76,24 @@ export function bubble(ctx,x,y,r,opacity=1,globe=false){
 function hills(ctx,W,H,y,fill,points){
   ctx.beginPath();ctx.moveTo(0,y);for(const p of points)ctx.bezierCurveTo(...p.map((v,i)=>i%2===0?v*W:v*H));ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=fill;ctx.fill()
 }
+function meadowTexture(ctx,W,H,rand,amount,near=false){
+  ctx.save();ctx.clip();
+  for(let i=0;i<amount;i++){
+    const x=rand()*W,y=H*(.43+rand()*.57),depth=Math.max(.15,(y/H-.42)*2.1),len=(.7+rand()*3.8)*depth*(near?1.8:1);
+    ctx.strokeStyle=i%5===0?'#f5ffb14a':i%3===0?'#163d2d34':'#6cbf4f36';ctx.lineWidth=Math.max(.4,depth*.85);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.15,y-len*.5,x+(rand()-.5)*len,y-len);ctx.stroke();
+  }
+  ctx.restore();
+}
 function lake(ctx,W,H,world,rand){
   const [sky,mist,sun,grass,grassDark,water]=world.palette;
   ctx.fillStyle=gradient(ctx,0,0,0,H,[[0,sky],[.40,mist],[.59,sun],[1,water]]);ctx.fillRect(0,0,W,H);
-  glow(ctx,W*.89,H*.13,H*.66,'#ffffef',.8);glow(ctx,W*.88,H*.135,H*.15,'#fff',.9);
+  glow(ctx,W*.89,H*.13,H*.52,'#ffffef',.42);glow(ctx,W*.88,H*.135,H*.115,'#fff',.95);
   for(let i=0;i<12;i++){const a=-.8+i*.18;ctx.beginPath();ctx.moveTo(W*.89,H*.135);ctx.lineTo(W*.89+Math.sin(a)*W*.85,H*.135+Math.cos(a)*H*1.1);ctx.lineTo(W*.89+Math.sin(a+.035)*W*.85,H*.135+Math.cos(a+.035)*H*1.1);ctx.closePath();ctx.fillStyle='#ffffff0a';ctx.fill()}
   softCloud(ctx,W*.16,H*.18,W*.36,H*.14,rand);softCloud(ctx,W*.56,H*.22,W*.25,H*.13,rand);softCloud(ctx,W*.72,H*.34,W*.37,H*.16,rand);softCloud(ctx,W*.3,H*.43,W*.26,H*.12,rand);
   hills(ctx,W,H,H*.66,gradient(ctx,0,H*.52,0,H*.8,[[0,'#a5d99d'],[1,'#448c7d']]),[[.16,.49,.27,.59,.40,.58],[.58,.46,.73,.63,1,.48]]);
+  meadowTexture(ctx,W,H,rand,Math.min(2300,Math.round(W*H/550)));
   hills(ctx,W,H,H*.67,gradient(ctx,0,H*.54,0,H*.88,[[0,grass],[.6,grassDark],[1,'#0a847f']]),[[.13,.49,.30,.71,.46,.64],[.65,.51,.78,.57,1,.65]]);
+  meadowTexture(ctx,W,H,rand,Math.min(6500,Math.round(W*H/210)),true);
   // Distant clean-tech structures, kept below the horizon, away from the controls.
   if(world.id!=='lotus'){
     for(let i=0;i<11;i++){const x=W*(.69+i*.018),base=H*.633,h=H*(.035+rand()*.085),w=W*(.008+rand()*.009);
@@ -90,10 +104,11 @@ function lake(ctx,W,H,world,rand){
   ctx.beginPath();ctx.moveTo(0,H*.73);ctx.bezierCurveTo(W*.24,H*.65,W*.38,H*.79,W*.56,H*.70);ctx.bezierCurveTo(W*.74,H*.65,W*.89,H*.69,W,H*.64);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
   ctx.fillStyle=gradient(ctx,0,H*.65,0,H,[[0,'#d1fcdb'],[.13,'#78e6db'],[.45,water],[.81,'#006b92'],[1,'#054a75']]);ctx.fill();
   ctx.save();ctx.clip();glow(ctx,W*.79,H*.69,H*.35,'#efffdb',.7);
-  for(let i=0;i<360;i++){const y=H*(.66+rand()*.35),depth=(y/H-.65)*2.9,x=rand()*W,len=(.008+rand()*.045)*W*(.25+depth);ctx.strokeStyle=i%4===0?'#d7ffff52':'#0c74992e';ctx.lineWidth=.3+depth*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.5,y+(rand()-.5)*3,x+len,y);ctx.stroke()}
+  for(let i=0;i<Math.min(2300,Math.max(360,W*H/550));i++){const y=H*(.66+rand()*.35),depth=(y/H-.65)*2.9,x=rand()*W,len=(.003+rand()*.028)*W*(.25+depth);ctx.strokeStyle=i%5===0?'#d7ffff66':i%3===0?'#d9ffff20':'#075e8129';ctx.lineWidth=.3+depth*1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.5,y+(rand()-.5)*3,x+len,y);ctx.stroke()}
   ctx.restore();
   // Foreground grassy banks with perspective texture and reflected light.
   ctx.beginPath();ctx.moveTo(0,H*.78);ctx.bezierCurveTo(W*.15,H*.74,W*.35,H*.96,W*.63,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=gradient(ctx,0,H*.76,0,H,[[0,'#b2e860'],[.35,grass],[1,grassDark]]);ctx.fill();ctx.save();ctx.clip();
+  meadowTexture(ctx,W,H,rand,Math.min(12000,Math.round(W*H/95)),true);
   for(let i=0;i<1100;i++){const y=H*(.77+rand()*.23),x=rand()*W*.66,d=(y/H-.76)*4;ctx.strokeStyle=i%3===0?'#d4f98e72':'#155e4250';ctx.lineWidth=.4+d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*4*d,y-(1+rand()*6)*d);ctx.stroke()}ctx.restore();
   // The signature floating crystal Earth has a reflection and rings on the lagoon.
   const r=Math.min(H*.225,W*.19),x=W*.77,y=H*.42;

@@ -123,11 +123,27 @@ try{
   assert.equal(await evaluate(popup.c,'document.querySelector("#lens-palette").value'),'world');
   if(original){
     assert.equal(await evaluate(popup.c,'document.getElementById("current-world").textContent'),'Evergreen');
-    assert.ok(await evaluate(popup.c,'document.querySelector(".world-preview").style.background.includes("gradient")'),'Toolbar gradient missing');
+    assert.ok(await evaluate(popup.c,'!document.getElementById("popup-landscape").hidden&&document.getElementById("popup-landscape").width>0'),'Toolbar living scenery missing');
+    assert.ok(await evaluate(reading,'!document.getElementById("reader-landscape").hidden&&document.getElementById("reader-landscape").width>0'),'Reader living scenery missing');
   }else assert.ok(await evaluate(popup.c,'document.querySelector(".world-preview").style.background.includes("thumbs/eco-arcology.jpg")'),'Toolbar thumbnail missing');
   assert.ok(await evaluate(popup.c,'document.body.scrollHeight<=600'),'Toolbar overflows its expected height');
   await screenshot(popup.c,'popup');
   console.log('PASS: toolbar renders current world and glass settings');
+  // Import two real local image blobs through the file picker used by users.
+  const gallery=await page(origin+'/newtab.html?panel=worlds');
+  await until(()=>evaluate(gallery.c,'document.querySelector("#personal-mood").options.length>0'),'Personal gallery not initialized');
+  await evaluate(gallery.c,'(async()=>{const c=document.createElement("canvas");c.width=120;c.height=80;const ctx=c.getContext("2d"),d=new DataTransfer();for(const [name,color] of [["Ocean.png","#268acc"],["Garden.png","#79c84b"]]){ctx.fillStyle=color;ctx.fillRect(0,0,120,80);const b=await new Promise(r=>c.toBlob(r,"image/png"));d.items.add(new File([b],name,{type:"image/png"}))}const input=document.getElementById("wallpaper-input");input.files=d.files;input.dispatchEvent(new Event("change"));return true})()',true);
+  await until(()=>evaluate(gallery.c,'document.querySelectorAll("#personal-grid [data-personal]").length===2&&document.getElementById("world-name").textContent==="Garden"'),'Personal images were not imported');
+  const second=await page(origin+'/newtab.html');
+  await until(()=>evaluate(second.c,'document.getElementById("custom-background").style.backgroundImage.includes("blob:")&&document.getElementById("world-name").textContent==="Garden"'),'Personal artwork did not persist across new tabs');
+  await until(()=>evaluate(reading,'document.getElementById("scenery").style.background.includes("blob:")'),'Reader did not follow personal artwork');
+  const personalPopup=await page(origin+'/popup.html');
+  await until(()=>evaluate(personalPopup.c,'document.getElementById("current-world").textContent==="Garden"&&document.querySelector(".world-preview").style.background.includes("blob:")'),'Personal toolbar preview missing');
+  await evaluate(gallery.c,'document.getElementById("personal-jump").click()');await delay(300);await screenshot(gallery.c,'personal-library');
+  await evaluate(gallery.c,'document.querySelector("#personal-grid .theme-card.active").closest(".personal-card").querySelector(".personal-remove").click()');
+  await until(()=>evaluate(gallery.c,'document.querySelectorAll("#personal-grid [data-personal]").length===1'),'Artwork deletion failed');
+  await until(()=>evaluate(second.c,'!document.getElementById("custom-background").style.backgroundImage.includes("blob:")'),'Deleting active artwork did not restore built-in scene');
+  console.log('PASS: multi-image local gallery, cross-tab persistence, Reader/toolbar previews and removal');
   if(process.env.AERO_QA_SCREENSHOT){
     const shot=await reading.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await fs.writeFile(process.env.AERO_QA_SCREENSHOT,Buffer.from(shot.data,'base64'));

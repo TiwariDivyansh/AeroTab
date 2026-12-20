@@ -1,4 +1,6 @@
 import {mountLensSettings} from './lens-settings.mjs';
+import {getArtwork,importArtwork} from './wallpaper-library.mjs';
+import {mountArtworkGallery} from './wallpaper-gallery.mjs';
 import { WORLDS,LEGACY,FEATURED,ALL_WORLDS,getWorld,renderWorld,Atmosphere } from './worlds.mjs';
 import { Store,normalize,safeURL,searchTarget,id,localDate,download,isExtension,LAYOUT_PRESETS,moveBookmark } from './state.mjs';
 import {SessionAudio} from './session-audio.mjs';
@@ -8,18 +10,28 @@ import { findCities,readWeather,siteOrigins } from './services.mjs';
 const $=id=>document.getElementById(id);
 const element=(name,cls='',value='')=>{const e=document.createElement(name);if(cls)e.className=cls;if(value)e.textContent=value;return e};
 const store=new Store();
-let state,scene,audio,activePanel='',previousFocus=null,editingLink=null,toastTimer,customWallpaper='',worldCardsReady=false;
+let state,scene,audio,activePanel='',previousFocus=null,editingLink=null,toastTimer,customWallpaper='',personalName='',artworkToken=0,worldCardsReady=false,artworkGallery;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 async function save(partial){state=normalize({...state,...partial});try{await store.set(partial)}catch{toast('Could not save. Check available browser storage.')}return state}
 function smallButton(text,label,action){const b=element('button','small-button',text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',action);return b}
 function updateClock(){const date=new Date(),h=date.getHours(),m=date.getMinutes(),s=date.getSeconds();$('time').dateTime=date.toISOString();$('time').textContent=(state.use24Hour?String(h).padStart(2,'0'):h%12||12)+':'+String(m).padStart(2,'0');$('period').textContent=state.use24Hour?'':h<12?'AM':'PM';$('date').textContent=date.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});const greeting=h<12?'Good morning':h<18?'Good afternoon':'Good evening';$('greeting').textContent=greeting+(state.userName.trim()?', '+state.userName.trim():'')+'.';if(state.layout.clock&&state.layout.clockStyle==='analog'){const c=$('analog-clock');c.style.setProperty('--hour',(h%12*30+m*.5)+'deg');c.style.setProperty('--minute',(m*6+s*.1)+'deg');c.style.setProperty('--second',(s*6)+'deg');c.setAttribute('aria-label','Analog clock: '+date.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}}
 function updateWorld(){
-  const w=getWorld(state.theme);document.body.classList.toggle('dark',w.dark);document.body.dataset.world=w.id;document.body.dataset.aesthetic=w.genre;document.body.style.setProperty('--accent',w.accent);$('world-name').textContent=customWallpaper?'Personal wallpaper':w.name;$('world-genre').textContent=customWallpaper?'Your scenery':w.genre;
+  const w=getWorld(state.theme);document.body.classList.toggle('dark',w.dark);document.body.dataset.world=w.id;document.body.dataset.aesthetic=w.genre;document.body.style.setProperty('--accent',w.accent);$('world-name').textContent=customWallpaper?(personalName||'Personal wallpaper'):w.name;$('world-genre').textContent=customWallpaper?'Your scenery · '+w.genre:w.genre;
   const current=ALL_WORLDS.indexOf(w),next=ALL_WORLDS[(current+1)%ALL_WORLDS.length];$('world-count').textContent=(current+1)+' of '+ALL_WORLDS.length;$('next-world').style.setProperty('--preview',next.preview);$('next-world').title='Next world: '+next.name;scene.set(w,customWallpaper);
-  document.querySelectorAll('.theme-card').forEach(btn=>{const selected=btn.dataset.world===w.id&&!customWallpaper;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});
+  document.querySelectorAll('.theme-card[data-world]').forEach(btn=>{const selected=btn.dataset.world===w.id&&!customWallpaper;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});artworkGallery?.updateSelection();
 }
-async function selectWorld(w){customWallpaper='';try{localStorage.removeItem('aerotab_v2_wallpaper')}catch{}await save({theme:w.id});updateWorld();if(state.soundFollowsWorld)await syncWorldSound()}
-function makeWorldCards(){if(!LEGACY.length)$('archive-collection').hidden=true;
+function forgetLegacyArtwork(){try{localStorage.removeItem('aerotab_v2_wallpaper');localStorage.removeItem('aerotab_custom_wallpaper')}catch{}}
+async function refreshArtwork(fallback=''){
+  const token=++artworkToken;let url=fallback,name='';
+  if(state.wallpaperId)try{const item=await getArtwork(state.wallpaperId);if(item?.image){url=URL.createObjectURL(item.image);name=item.name}}catch{}
+  if(token!==artworkToken){if(url.startsWith('blob:'))URL.revokeObjectURL(url);return}
+  if(customWallpaper.startsWith('blob:'))URL.revokeObjectURL(customWallpaper);
+  customWallpaper=url;personalName=name;if(scene)updateWorld();
+}
+async function selectPersonal(item){forgetLegacyArtwork();await save({theme:getWorld(item.theme).id,wallpaperId:item.id});await refreshArtwork();if(state.soundFollowsWorld)await syncWorldSound()}
+async function clearPersonal(){forgetLegacyArtwork();await save({wallpaperId:null});await refreshArtwork()}
+async function selectWorld(w){forgetLegacyArtwork();await save({theme:w.id,wallpaperId:null});await refreshArtwork();if(state.soundFollowsWorld)await syncWorldSound()}
+function makeWorldCards(){if(!LEGACY.length){$('archive-collection').hidden=true;$('archive-rights').hidden=true;}
   if(worldCardsReady)return;
   worldCardsReady=true;
   for(const genre of new Set(ALL_WORLDS.map(w=>w.genre))){const option=element('option','',genre);option.value=genre;$('world-filter').append(option)}
@@ -31,7 +43,7 @@ function makeWorldCards(){if(!LEGACY.length)$('archive-collection').hidden=true;
 }
 function filterWorlds(){
   const filter=$('world-filter').value;
-  for(const card of document.querySelectorAll('.theme-card'))card.hidden=filter!=='all'&&card.dataset.genre!==filter;
+  for(const card of document.querySelectorAll('.theme-card[data-world]'))card.hidden=filter!=='all'&&card.dataset.genre!==filter;
   for(const id of ['archive-collection','living-collection'])$(id).hidden=!$(id).querySelector('.theme-card:not([hidden])');
 }
 let lensSettings;
@@ -42,7 +54,7 @@ function openPanel(name){
   activePanel=name;document.body.dataset.panel=name;$('panel-title').textContent={worlds:'Worlds',sound:'Sound',focus:'Focus',links:'Quick links',settings:'Customize'}[name];
   document.querySelectorAll('.panel-page').forEach(p=>p.hidden=p.id!==name+'-panel');document.querySelectorAll('[data-tab]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===name));b.setAttribute('role','tab');b.setAttribute('aria-controls',b.dataset.tab+'-panel')});
   document.querySelector('.panel-tabs').setAttribute('role','tablist');document.querySelector('.panel-scroll').scrollTop=0;
-  if(name==='worlds'){makeWorldCards();renderArtworkControls()}if(name==='focus')renderFocus();if(name==='links'){renderLinkManager();renderLayoutControls()}if(name==='settings'){renderSettings();syncSites();lensSettings?.refresh()}
+  if(name==='worlds'){makeWorldCards();renderArtworkControls();artworkGallery?.open()}if(name==='focus')renderFocus();if(name==='links'){renderLinkManager();renderLayoutControls()}if(name==='settings'){renderSettings();syncSites();lensSettings?.refresh()}
   if(wasClosed)$('close-panel').focus()
 }
 function closePanel(){if($('panel').hidden)return;$('panel').hidden=true;$('panel-backdrop').hidden=true;$('shell').inert=false;activePanel='';delete document.body.dataset.panel;if(previousFocus?.isConnected&&!previousFocus.closest('[hidden]'))previousFocus.focus();else $('open-settings').focus()}
@@ -148,18 +160,20 @@ function bind(){
   $('journal-form').addEventListener('submit',async e=>{e.preventDefault();const text=$('journal').value.trim();if(!text)return;await save({diaryEntries:[{id:id(),text,timestamp:Date.now()},...state.diaryEntries].slice(0,500)});$('journal').value='';renderFocus();toast('Journal entry saved')});$('export-journal').addEventListener('click',()=>download('aerotab-journal.md',state.diaryEntries.map(e=>'## '+new Date(e.timestamp).toLocaleString()+'\n\n'+e.text).join('\n\n---\n\n'),'text/markdown'));
   $('city-form').addEventListener('submit',e=>{e.preventDefault();const q=$('city').value.trim();if(q)findCity(q)});$('weather-unit').addEventListener('change',async()=>{await save({weatherUnit:$('weather-unit').value});refreshWeather(true)});$('clear-weather').addEventListener('click',async()=>{await save({weatherLocation:null});$('city').value='';refreshWeather()});document.querySelectorAll('.site-switch').forEach(s=>s.addEventListener('change',()=>setSite(s)));
   $('export-settings').addEventListener('click',()=>download('aerotab-backup.json',JSON.stringify({version:2,...state},null,2)));
-  $('import-settings').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>6e6)throw Error('Backup is too large.');const data=JSON.parse(await f.text());if(!data||typeof data!=='object'||Array.isArray(data)||!('theme' in data))throw Error('Select a valid AeroTab JSON backup.');await save(normalize(data));await applyState();toast('Backup imported')}catch(err){toast(err.message)}finally{e.target.value=''}});
-  $('wallpaper-input').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(!/^image\/(jpeg|png|webp|avif)$/.test(f.type)||f.size>20e6)throw Error('Choose a supported image under 20 MB.');const bmp=await createImageBitmap(f);const c=document.createElement('canvas');const s=Math.min(1,1920/bmp.width,1440/bmp.height);c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();const url=c.toDataURL('image/webp',.86);localStorage.setItem('aerotab_v2_wallpaper',url);customWallpaper=url;updateWorld();toast('Wallpaper saved on this device')}catch(err){toast(err.message||'Could not save wallpaper')}finally{e.target.value=''}});
-  $('remove-wallpaper').addEventListener('click',()=>{customWallpaper='';try{localStorage.removeItem('aerotab_v2_wallpaper')}catch{}updateWorld()});
+  $('import-settings').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>6e6)throw Error('Backup is too large.');const data=JSON.parse(await f.text());if(!data||typeof data!=='object'||Array.isArray(data)||!('theme' in data))throw Error('Select a valid AeroTab JSON backup.');await save(normalize(data));await refreshArtwork();await applyState();toast('Backup imported')}catch(err){toast(err.message)}finally{e.target.value=''}});
+
 }
 async function applyState(){updateWorld();updateAppearance();renderLinks();$('engine').value=state.engine;$('volume').value=state.soundVolume;audio.setVolume(state.soundVolume);if(audio.sound.id!==state.sound)await audio.select(getSound(state.sound));renderSound();renderSettings();renderFocus();if(activePanel==='links')renderLinkManager();refreshWeather()}
 async function init(){
   try{state=await store.load()}catch{state=normalize();toast('Storage is unavailable. Changes may not be saved.')}
-  try{const image=localStorage.getItem('aerotab_v2_wallpaper')||localStorage.getItem('aerotab_custom_wallpaper');if(image?.startsWith('data:image/'))customWallpaper=image}catch{}
-  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=isExtension()?new SessionAudio($('local-audio'),renderSound):new AmbientAudio($('local-audio'),renderSound);await audio.init?.(getSound(state.sound),state.soundVolume);makeSoundButtons();lensSettings=mountLensSettings();bind();await applyState();setInterval(updateClock,1000);
+  let legacyArtwork='';
+  try{const image=localStorage.getItem('aerotab_v2_wallpaper')||localStorage.getItem('aerotab_custom_wallpaper');if(image?.startsWith('data:image/')&&!state.wallpaperId)legacyArtwork=image}catch{}
+  if(legacyArtwork)try{const blob=await (await fetch(legacyArtwork)).blob(),item=await importArtwork(blob,state.theme,'Imported wallpaper');await save({wallpaperId:item.id});forgetLegacyArtwork();legacyArtwork=''}catch{}
+  await refreshArtwork(legacyArtwork);
+  scene=new Atmosphere($('landscape'),$('atmosphere'),$('custom-background'));audio=isExtension()?new SessionAudio($('local-audio'),renderSound):new AmbientAudio($('local-audio'),renderSound);await audio.init?.(getSound(state.sound),state.soundVolume);makeSoundButtons();lensSettings=mountLensSettings();artworkGallery=mountArtworkGallery({state:()=>state,select:selectPersonal,clear:clearPersonal,notify:toast});bind();await applyState();setInterval(updateClock,1000);
   const initialPanel=new URLSearchParams(location.search).get('panel');if(['worlds','sound','focus','links','settings'].includes(initialPanel))openPanel(initialPanel);
   store.subscribe(partial=>{
-    const old=state;state=normalize({...state,...partial});if(old.theme!==state.theme){customWallpaper='';updateWorld()}if(old.userName!==state.userName||old.use24Hour!==state.use24Hour||old.motion!==state.motion||old.highContrastBackplates!==state.highContrastBackplates)updateAppearance();
+    const old=state;state=normalize({...state,...partial});if(old.theme!==state.theme||old.wallpaperId!==state.wallpaperId)refreshArtwork();if(old.userName!==state.userName||old.use24Hour!==state.use24Hour||old.motion!==state.motion||old.highContrastBackplates!==state.highContrastBackplates)updateAppearance();
     if(JSON.stringify(old.layout)!==JSON.stringify(state.layout)){applyLayout();renderLayoutControls();if(old.layout.weather!==state.layout.weather)refreshWeather()}
     if(old.artworkFit!==state.artworkFit||old.artworkPosition!==state.artworkPosition)renderArtworkControls();
     if(JSON.stringify(old.bookmarks)!==JSON.stringify(state.bookmarks)){renderLinks();applyLayout();if(activePanel==='links')renderLinkManager()}if(audio instanceof SessionAudio&&!audio.localMode&&!audio.playing){if(old.sound!==state.sound){audio.sound=getSound(state.sound);renderSound()}if(old.soundVolume!==state.soundVolume){audio.volume=state.soundVolume;$('volume').value=audio.volume}}if(old.soundFollowsWorld!==state.soundFollowsWorld)renderSound();if(!isExtension()&&state.soundFollowsWorld&&old.sound!==state.sound)syncWorldSound();if(old.engine!==state.engine)$('engine').value=state.engine;

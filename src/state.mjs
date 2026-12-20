@@ -33,7 +33,7 @@ export function moveBookmark(bookmarks,id,delta){
 }
 export const DEFAULTS={
   theme:FEATURED[0].id,userName:'',use24Hour:false,motion:true,highContrastBackplates:false,
-  artworkFit:'cover',artworkPosition:'center',
+  wallpaperId:null,artworkFit:'cover',artworkPosition:'center',
   engine:'google',sound:'clear-skies',soundFollowsWorld:false,soundVolume:.35,weatherLocation:null,weatherUnit:'metric',
   layout:{...DEFAULT_LAYOUT},bookmarks:[],tasks:[],focusText:'',lastFocusDate:'',stickyNotesContent:'',diaryEntries:[]
 };
@@ -59,6 +59,7 @@ export function normalize(data={}){
   const aliases={bliss:'clearwater','aqua-marine':'aquamarine',vista:'afterglow',eco:'evergreen','eco-biophilia':'evergreen','minimalist-dusk':'afterglow'};
   const theme=aliases[d.theme]||d.theme;
   if([...WORLDS,...LEGACY].some(w=>w.id===theme))out.theme=theme;
+  if(typeof d.wallpaperId==='string'&&/^[a-f0-9-]{36}$/i.test(d.wallpaperId))out.wallpaperId=d.wallpaperId;
   if(['cover','contain'].includes(d.artworkFit))out.artworkFit=d.artworkFit;
   if(['left','center','right'].includes(d.artworkPosition))out.artworkPosition=d.artworkPosition;
   for(const key of ['use24Hour','motion','highContrastBackplates'])if(typeof d[key]==='boolean')out[key]=d[key];

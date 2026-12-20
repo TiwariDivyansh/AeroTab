@@ -1,5 +1,6 @@
+import {getArtwork} from './wallpaper-library.mjs';
 import {Store} from './state.mjs';
-import {getWorld} from './worlds.mjs';
+import {getWorld,renderWorld} from './worlds.mjs';
 import {getSound} from './audio.mjs';
 import {READER_PREFIX,normalizeArticle,wordCount} from './reader.mjs';
 const $=id=>document.getElementById(id),root=document.documentElement;
@@ -38,13 +39,21 @@ $('return').onclick=async()=>{
     const source=await chrome.tabs.get(entry.sourceTab);await chrome.windows.update(source.windowId,{focused:true});
   }catch{await chrome.tabs.create({url:article.url})}
 };
-function scenery(world){
-  const url=world.optimized||(world.file?'wallpapers/'+world.file:null);
+let sceneryURL='',sceneryToken=0,sceneryWorld=null,resizeFrame=0;
+async function scenery(world,wallpaperId=null){
+  const token=++sceneryToken;let url=world.optimized||(world.file?'wallpapers/'+world.file:null);
+  if(wallpaperId)try{const item=await getArtwork(wallpaperId);if(item?.image)url=URL.createObjectURL(item.image)}catch{}
+  if(token!==sceneryToken){if(url?.startsWith('blob:'))URL.revokeObjectURL(url);return}
+  if(sceneryURL.startsWith('blob:'))URL.revokeObjectURL(sceneryURL);sceneryURL=url||'';
+  sceneryWorld=url?null:world;
+  $('reader-landscape').hidden=Boolean(url);
   $('scenery').style.background=url?'linear-gradient(120deg,#072e4a30,#286d7c12),url("'+url+'") center / cover':world.preview;
+  if(sceneryWorld)renderWorld($('reader-landscape'),sceneryWorld,innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5));
   root.style.setProperty('--world-accent',world.dark?'#08778b':world.accent||'#057c99');
 }
+addEventListener('resize',()=>{if(!sceneryWorld)return;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(sceneryWorld)renderWorld($('reader-landscape'),sceneryWorld,innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5))})});
 try{
-  const store=new Store(),prefs=await store.load();scenery(getWorld(prefs.theme));store.subscribe(partial=>{if(partial.theme)scenery(getWorld(partial.theme))});
+  const store=new Store(),prefs=await store.load();await scenery(getWorld(prefs.theme),prefs.wallpaperId);store.subscribe(partial=>{if(Object.hasOwn(partial,"theme")||Object.hasOwn(partial,"wallpaperId"))store.load().then(p=>scenery(getWorld(p.theme),p.wallpaperId))});
   session={playing:false,soundId:prefs.sound,volume:prefs.soundVolume};
   audio('status').catch(()=>renderAudio());
   const id=new URLSearchParams(location.search).get('id');

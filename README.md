@@ -2,7 +2,7 @@
 
 Bring back the optimistic, glossy, nature-meets-technology look of the late 2000s. AeroTab is a lightweight, local-first Frutiger Aero experience for Chromium browsers.
 
-**v2.2 design preview** — no store installation required.
+**v2.3 design preview** — no store installation required.
 
 ## What is different in v2?
 
@@ -10,6 +10,7 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - Three layout presets (Essentials, Aero Desktop and Scenery), individual display controls, adjustable clock size, content alignment, and background tint.
 - Add, edit, reorder, hide or remove quick links. Presets do not delete your personal data.
 - Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds. Filter by aesthetic and choose image fit and alignment; each aesthetic changes the color of the glass materials too.
+- A personal artwork library: import multiple favorite images, associate each with a world palette and sound, and use the same scenery in the new tab, Aero Reader and toolbar.
 - Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
 - Five locally synthesized ambient soundscapes with optional world-matching, the inherited music collection in the development preview, and the option to play your own audio file.
 - A focus workspace with tasks, notes and journal, plus optional city weather and customizable search.
@@ -31,7 +32,7 @@ To use the browser's own new tab again, disable AeroTab in Extensions.
 
 ### Build the lightweight original-only edition
 
-Run `npm run package` (Node.js 20+). It produces `dist/AeroTab-2.2.0-original.zip` (roughly 95 KB) plus two companion theme ZIPs. Extract the extension ZIP and select its folder in **Load unpacked**. This edition contains six original living worlds, five original soundscapes, our transparent icon and all browser features; it deliberately excludes the inherited artwork and music whose redistribution terms still need verification. You can import your own wallpaper and audio locally. The full development preview keeps the classic gallery.
+Run `npm run package` (Node.js 20+). It produces `dist/AeroTab-2.3.0-original.zip` (under 150 KB) plus two companion theme ZIPs. Extract the extension ZIP and select its folder in **Load unpacked**. This edition contains six original living worlds, five original soundscapes, our transparent icon and all browser features; it deliberately excludes the inherited artwork and music whose redistribution terms still need verification. You can import your own wallpaper collection and audio locally. The full development preview keeps the classic gallery.
 
 ### Preview without installing
 
@@ -55,6 +56,12 @@ Open the toolbar popup on any normal website. Start an ambient session, enable A
 
 On an article or other text-heavy page, select **Read this page in Aero** in the toolbar popup. The Reader opens a separate, scenery-backed page with adjustable text size, serif/sans type, light/dark paper, reading progress and the shared ambience control. It extracts visible text and safe HTTP(S) links, preserves ordered lists and section navigation, and offers a wider reading layout. It does not copy original HTML, hidden content, interactive elements, images or tables. The original page stays open and accessible. Extracted text stays in temporary browser session storage, is removed when its Reader tab closes, and is never sent to a server. Some webpages do not provide a readable article.
 
+## Your own scenery
+
+Open **Worlds → Personal artwork** to add JPEG, PNG, WebP or AVIF images. Choose a matching aesthetic before importing; you can keep up to 40 images or 50 MB of locally stored artwork. Images are optimized to a maximum of 2560 × 1600, with small gallery previews. Selecting a built-in world leaves your collection intact. Images remain on this browser profile and are not included in settings JSON exports; retain your original files.
+
+Discover independent art via the gallery links, including the [KnightAnNi no-AI wallpaper collection](https://knightanni.itch.io/frutiger-aero-wallpapers). Nothing is downloaded automatically.
+
 ## Privacy and performance
 
 Your settings, quick links, tasks, notes and journal are kept on your device. Weather is optional; if you choose a city, Open-Meteo receives your city search and selected coordinates. Search and quick links open their respective sites. Aero Lens is off by default. Pin the AeroTab toolbar icon to enable the effect on the current website or explicitly grant optional access to all websites. The Lens script does not inspect page content or transmit browsing data; it stores only chosen site origins and appearance preferences. Turn off all-site mode to remove broad access. Individual grants can be managed in the browser extension settings.
@@ -75,10 +82,11 @@ npm run package
 npm run test:browser
 ```
 
-The optional browser smoke test creates a temporary Edge profile and extension copy, adding a loopback-only permission to a synthetic article fixture. It checks actual new-tab rendering, Lens injection, world synchronization, Reader extraction, audio persistence and the toolbar. It does not alter your browser or test the native permission prompt. Set `AERO_QA_ORIGINAL=1` to exercise the original-only edition. Set `AERO_QA_SCREENSHOT_DIR` to capture local screenshots.
+The optional browser smoke test creates a temporary Edge profile and extension copy, adding a loopback-only permission to a synthetic article fixture. It checks actual new-tab rendering, Lens injection, world synchronization, Reader extraction, audio persistence and the toolbar, and multi-image gallery import, persistence and deletion across surfaces. It does not alter your browser or test the native permission prompt. Set `AERO_QA_ORIGINAL=1` to exercise the original-only edition. Set `AERO_QA_SCREENSHOT_DIR` to capture local screenshots.
 
 - `src/worlds.mjs`: scene catalog, procedural art, and atmospheric effects
 - `src/aero.css`: visual system, layout and responsive design
+- `src/wallpaper-library.mjs`, `src/wallpaper-gallery.mjs`: local artwork storage and personal gallery
 - `src/state.mjs`: preferences, safe navigation, storage and migration
 - `src/audio.mjs`: soundscape engine and local playback
 - `src/services.mjs`, `src/worker.mjs`: weather and optional site styling
@@ -93,6 +101,6 @@ The v2 gallery deliberately prioritizes the original repository's existing artwo
 - Review the visual direction and refine scene collections with community feedback.
 - Audit asset provenance and secure artist permission for a public distributable release.
 - Verify native extension installation, companion themes, weather and website styling across Chromium browsers.
-- Validate shared playback and Aero Lens in live Chromium sessions; expand carefully tested site-specific skins and refine the distraction-free reading workspace and verify article extraction on more sites.
+- Expand carefully tested site-specific skins and validate Reader extraction across a wider variety of websites.
 
 Contributions, bug reports, and scene suggestions are welcome.

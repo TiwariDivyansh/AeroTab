@@ -21,3 +21,4 @@ button,select{font:600 12px "Segoe UI",Arial,sans-serif}
 .volume-line{display:flex;align-items:center;gap:10px;font-size:11px;color:#537781;margin-top:5px}.volume-line input{flex:1;accent-color:#0085b1}
 #lens-status:not(:empty),#reader-status:not(:empty){margin-top:6px;font-size:11px;color:#496d80;line-height:1.4}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #00789c;outline-offset:2px}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
+.world-preview{position:relative;overflow:hidden}.world-preview>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.world-preview>canvas[hidden]{display:none}.world-preview>div,.world-preview>button{position:relative;z-index:1}.world-preview:has(canvas:not([hidden])):after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#06324770);pointer-events:none}

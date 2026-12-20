@@ -1,5 +1,6 @@
+import {getArtwork} from './wallpaper-library.mjs';
 import {Store} from './state.mjs';
-import {getWorld} from './worlds.mjs';
+import {getWorld,renderWorld} from './worlds.mjs';
 import {getSound} from './audio.mjs';
 import {ALL_WEB_ORIGINS,sitePattern,normalizeLens,lensEnabled} from './lens.mjs';
 const $=id=>document.getElementById(id),store=new Store();
@@ -48,6 +49,8 @@ try{
   settings=await store.load();const world=getWorld(settings.theme);
   $('current-world').textContent=world.name;$('current-genre').textContent=world.genre;
   document.querySelector('.world-preview').style.background=world.file?'linear-gradient(0deg,#173e6499,transparent 65%),url("'+(world.thumb||'wallpapers/'+world.file)+'") center / cover':world.preview;
+  if(!world.file){const canvas=$('popup-landscape');canvas.hidden=false;renderWorld(canvas,world,318,104,Math.min(devicePixelRatio||1,1.5))}
+  if(settings.wallpaperId)try{const item=await getArtwork(settings.wallpaperId);if(item?.thumb){$('popup-landscape').hidden=true;$('current-world').textContent=item.name;document.querySelector('.world-preview').style.background='linear-gradient(0deg,#173e6499,transparent 65%),url("'+URL.createObjectURL(item.thumb)+'") center / cover'}}catch{}
   session={playing:false,soundId:settings.sound,volume:settings.soundVolume};renderAudio();
   const result=await send('audio-session',{command:'status'});if(result.status){session=result.status;renderAudio()}
 }catch(e){$('sound-status').textContent=e.message}

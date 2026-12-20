@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>AeroTab</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="src/popup.css"><script type="module" src="src/popup.mjs"></script></head>
 <body>
 <header><img src="icons/icon-48.png" alt=""><h1>AeroTab</h1><button class="mini" id="new-tab">New tab ↗</button></header>
-<div class="world-preview"><div><strong id="current-world">Tech optimism</strong><span id="current-genre">Frutiger Aero</span></div><button data-panel="worlds" class="scene-button">Change world</button></div>
+<div class="world-preview"><canvas id="popup-landscape" hidden aria-hidden="true"></canvas><div><strong id="current-world">Tech optimism</strong><span id="current-genre">Frutiger Aero</span></div><button data-panel="worlds" class="scene-button">Change world</button></div>
 <button class="primary reader-button" id="reader-open" disabled>Read this page in Aero</button>
 <p id="reader-status" role="status"></p>
 <section class="control">
