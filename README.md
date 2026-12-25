@@ -9,7 +9,7 @@ Bring back the optimistic, glossy, nature-meets-technology look of the late 2000
 - An artwork-first new tab: curated classic Aero imagery, glass controls, a crystal analog or digital clock, and search. Fresh installations contain no preinstalled shortcuts.
 - Three layout presets (Essentials, Aero Desktop and Scenery), individual display controls, adjustable clock size, content alignment, and background tint.
 - Add, edit, reorder, hide or remove quick links. Presets do not delete your personal data.
-- Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds. Filter by aesthetic and choose image fit and alignment; each aesthetic changes the color of the glass materials too.
+- Explore 11 scenes from the original wallpaper collection and six original, hand-coded living worlds. Open the wide artwork studio to see your active scenery, browse larger scene thumbnails, filter by aesthetic, or launch an uncluttered scenic view. Image fit and alignment follow you into the Reader, sidebar, and toolbar; each aesthetic changes the color of the glass materials too.
 - A personal artwork library: import multiple favorite images, associate each with a world palette and sound, and use the same scenery in the new tab, Aero Reader and toolbar.
 - Subtle bubbles, light, and interactive water ripples; turn motion down or off and hide the interface in scenic mode.
 - Five locally synthesized ambient soundscapes with optional world-matching, the inherited music collection in the development preview, and the option to play your own audio file.
@@ -67,9 +67,9 @@ On an article or other text-heavy page, select **Read this page in Aero** in the
 
 ## Your own scenery
 
-Open **Worlds → Personal artwork** to add JPEG, PNG, WebP or AVIF images. Choose a matching aesthetic before importing; you can keep up to 40 images or 50 MB of locally stored artwork. Images are optimized to a maximum of 2560 × 1600, with small gallery previews. Selecting a built-in world leaves your collection intact. Images remain on this browser profile and are not included in settings JSON exports; retain your original files.
+Open **Worlds → Your artwork** to add JPEG, PNG, WebP or AVIF images. Choose a matching aesthetic before importing; you can keep up to 40 images or 50 MB of locally stored artwork. Images are optimized to a maximum of 2560 × 1600, with small gallery previews. Selecting a built-in world leaves your collection intact. Images remain on this browser profile and are not included in settings JSON exports; retain your original files.
 
-Discover independent art via the gallery links, including the [KnightAnNi wallpaper collection](https://knightanni.itch.io/frutiger-aero-wallpapers). Nothing is downloaded automatically.
+Discover independent art via the gallery links, including the [KnightAnNi wallpaper collection](https://knightanni.itch.io/frutiger-aero-wallpapers). The gallery also links to [ThePixelman's 2014 Bubbles and Grass artwork](https://commons.wikimedia.org/wiki/File:Frutiger_Aero_Bubbles_And_Grass.jpg) (CC0). Nothing is downloaded automatically.
 
 ## Privacy and performance
 

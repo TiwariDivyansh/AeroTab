@@ -40,7 +40,7 @@ $('return').onclick=async()=>{
   }catch{await chrome.tabs.create({url:article.url})}
 };
 let sceneryURL='',sceneryToken=0,sceneryWorld=null,resizeFrame=0;
-async function scenery(world,wallpaperId=null){
+async function scenery(world,wallpaperId=null,fit='cover',position='center'){
   const token=++sceneryToken;let url=world.optimized||(world.file?'wallpapers/'+world.file:null);
   if(wallpaperId)try{const item=await getArtwork(wallpaperId);if(item?.image)url=URL.createObjectURL(item.image)}catch{}
   if(token!==sceneryToken){if(url?.startsWith('blob:'))URL.revokeObjectURL(url);return}
@@ -48,12 +48,13 @@ async function scenery(world,wallpaperId=null){
   sceneryWorld=url?null:world;
   $('reader-landscape').hidden=Boolean(url);
   $('scenery').style.background=url?'linear-gradient(120deg,#072e4a30,#286d7c12),url("'+url+'") center / cover':world.preview;
+  if(url){const background=$('scenery').style;background.backgroundSize='cover, '+fit;background.backgroundPosition='center, '+position+' center';background.backgroundRepeat='no-repeat'}
   if(sceneryWorld)renderWorld($('reader-landscape'),sceneryWorld,innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5));
   root.style.setProperty('--world-accent',world.dark?'#08778b':world.accent||'#057c99');
 }
 addEventListener('resize',()=>{if(!sceneryWorld)return;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(sceneryWorld)renderWorld($('reader-landscape'),sceneryWorld,innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5))})});
 try{
-  const store=new Store(),prefs=await store.load();await scenery(getWorld(prefs.theme),prefs.wallpaperId);store.subscribe(partial=>{if(Object.hasOwn(partial,"theme")||Object.hasOwn(partial,"wallpaperId"))store.load().then(p=>scenery(getWorld(p.theme),p.wallpaperId))});
+  const store=new Store(),prefs=await store.load();await scenery(getWorld(prefs.theme),prefs.wallpaperId,prefs.artworkFit,prefs.artworkPosition);store.subscribe(partial=>{if(['theme','wallpaperId','artworkFit','artworkPosition'].some(key=>Object.hasOwn(partial,key)))store.load().then(p=>scenery(getWorld(p.theme),p.wallpaperId,p.artworkFit,p.artworkPosition))});
   session={playing:false,soundId:prefs.sound,volume:prefs.soundVolume};
   audio('status').catch(()=>renderAudio());
   const id=new URLSearchParams(location.search).get('id');

@@ -18,6 +18,7 @@ for(const key of ['tasks-section','notes-section','links-section']){
 function displayScene(world){const canvas=$('scene-canvas'),image=$('scene-image');canvas.hidden=!!world.file;image.style.backgroundImage=world.file?'url("'+(world.optimized||'wallpapers/'+world.file)+'")':'none';if(!world.file){let rect=canvas.getBoundingClientRect();renderWorld(canvas,world,Math.max(1,rect.width),Math.max(1,rect.height),Math.min(devicePixelRatio||1,1.5))}}
 async function scene(){
   const version=++sceneVersion,world=getWorld(state.theme),canvas=$('scene-canvas'),image=$('scene-image');
+  image.style.backgroundSize=state.artworkFit;image.style.backgroundPosition=state.artworkPosition+' center';image.style.backgroundRepeat='no-repeat';
   document.documentElement.style.setProperty('--tint',accents[worldLensColor(world.id)]);
   $('scene-name').textContent=world.name;$('scene-genre').textContent=world.genre;
   if(artURL){URL.revokeObjectURL(artURL);artURL=''}
@@ -54,7 +55,7 @@ $('reload-note').onclick=async()=>{try{const latest=await store.load();noteDirty
 function links(){const list=$('links');list.replaceChildren();$('links-empty').hidden=!!state.bookmarks.length;for(const link of state.bookmarks){const li=document.createElement('li'),a=document.createElement('a');a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=link.label;li.append(a);list.append(li)}}
 try{
   state=await store.load();scene();tasks();notes(state.stickyNotesContent);links();session={playing:false,soundId:state.sound,volume:state.soundVolume};audioView();
-  store.subscribe(partial=>{state=normalize({...state,...partial});if('theme' in partial||'wallpaperId' in partial)scene();if('tasks' in partial)tasks();if('stickyNotesContent' in partial)notes(state.stickyNotesContent);if('bookmarks' in partial)links();if(!session.playing&&('sound' in partial||'soundVolume' in partial||'theme' in partial)){session.soundId=state.sound;session.volume=state.soundVolume;audioView()}});
+  store.subscribe(partial=>{state=normalize({...state,...partial});if(['theme','wallpaperId','artworkFit','artworkPosition'].some(key=>key in partial))scene();if('tasks' in partial)tasks();if('stickyNotesContent' in partial)notes(state.stickyNotesContent);if('bookmarks' in partial)links();if(!session.playing&&('sound' in partial||'soundVolume' in partial||'theme' in partial)){session.soundId=state.sound;session.volume=state.soundVolume;audioView()}});
   await audio('status');
 }catch(e){status(e.message)}
 addEventListener('pagehide',()=>{if(artURL)URL.revokeObjectURL(artURL)});

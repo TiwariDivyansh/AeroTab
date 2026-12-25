@@ -159,14 +159,26 @@ try{
   // Import two real local image blobs through the file picker used by users.
   const gallery=await page(origin+'/newtab.html?panel=worlds');
   await until(()=>evaluate(gallery.c,'document.querySelector("#personal-mood").options.length>0'),'Personal gallery not initialized');
+  await until(()=>evaluate(gallery.c,'document.getElementById("world-preview-name").textContent===document.getElementById("world-name").textContent'),'Active scene preview missing');
+  assert.ok(await evaluate(gallery.c,'document.getElementById("world-preview").getBoundingClientRect().width>300'),'Artwork preview too narrow');
+  await evaluate(gallery.c,'document.getElementById("preview-scenic").click()');
+  await until(()=>evaluate(gallery.c,'document.body.classList.contains("scenic")&&document.getElementById("panel").hidden'),'Scenery view not opened');
+  await evaluate(gallery.c,`document.getElementById("leave-scenic").click();document.querySelector('button[data-panel="worlds"]').click()`);
+  await until(()=>evaluate(gallery.c,'!document.getElementById("worlds-panel").hidden&&!document.getElementById("panel").hidden'),'Gallery did not reopen');
   await evaluate(gallery.c,'(async()=>{const c=document.createElement("canvas");c.width=120;c.height=80;const ctx=c.getContext("2d"),d=new DataTransfer();for(const [name,color] of [["Ocean.png","#268acc"],["Garden.png","#79c84b"]]){ctx.fillStyle=color;ctx.fillRect(0,0,120,80);const b=await new Promise(r=>c.toBlob(r,"image/png"));d.items.add(new File([b],name,{type:"image/png"}))}const input=document.getElementById("wallpaper-input");input.files=d.files;input.dispatchEvent(new Event("change"));return true})()',true);
   await until(()=>evaluate(gallery.c,'document.querySelectorAll("#personal-grid [data-personal]").length===2&&document.getElementById("world-name").textContent==="Garden"'),'Personal images were not imported');
   const second=await page(origin+'/newtab.html');
   await until(()=>evaluate(second.c,'document.getElementById("custom-background").style.backgroundImage.includes("blob:")&&document.getElementById("world-name").textContent==="Garden"'),'Personal artwork did not persist across new tabs');
   await until(()=>evaluate(reading,'document.getElementById("scenery").style.background.includes("blob:")'),'Reader did not follow personal artwork');
   await until(()=>evaluate(companion.c,'document.getElementById("scene-name").textContent==="Garden"&&document.getElementById("scene-image").style.backgroundImage.includes("blob:")'),'Companion did not follow personal artwork');
+  await until(()=>evaluate(gallery.c,'document.getElementById("world-preview-image").src.startsWith("blob:")&&document.getElementById("world-preview-name").textContent==="Garden"'),'Gallery active personal artwork preview missing');
+  await evaluate(gallery.c,'for(const [key,value] of [["artwork-fit","contain"],["artwork-position","right"]]){const control=document.getElementById(key);control.value=value;control.dispatchEvent(new Event("change"))}');
+  await until(()=>evaluate(gallery.c,'document.getElementById("world-preview-image").style.objectFit==="contain"&&document.getElementById("world-preview-image").style.objectPosition==="right center"'),'Gallery artwork framing not updated');
+  await until(()=>evaluate(reading,'document.getElementById("scenery").style.backgroundSize.includes("contain")&&document.getElementById("scenery").style.backgroundPosition.includes("right")'),'Reader did not follow artwork framing');
+  await until(()=>evaluate(companion.c,'document.getElementById("scene-image").style.backgroundSize==="contain"&&document.getElementById("scene-image").style.backgroundPosition.includes("right")'),'Companion did not follow artwork framing');
   const personalPopup=await page(origin+'/popup.html');
   await until(()=>evaluate(personalPopup.c,'document.getElementById("current-world").textContent==="Garden"&&document.querySelector(".world-preview").style.background.includes("blob:")'),'Personal toolbar preview missing');
+  assert.ok(await evaluate(personalPopup.c,'document.querySelector(".world-preview").style.backgroundSize.includes("contain")&&document.querySelector(".world-preview").style.backgroundPosition.includes("right")'),'Toolbar framing mismatch');
   await evaluate(gallery.c,'document.getElementById("personal-jump").click()');await delay(300);await screenshot(gallery.c,'personal-library');
   await evaluate(gallery.c,'document.querySelector("#personal-grid .theme-card.active").closest(".personal-card").querySelector(".personal-remove").click()');
   await until(()=>evaluate(gallery.c,'document.querySelectorAll("#personal-grid [data-personal]").length===1'),'Artwork deletion failed');

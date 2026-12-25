@@ -17,3 +17,5 @@ This inventory records the pre-existing artwork and music used by the v2 design 
 A useful research reference is the [Frutiger Aero Archive wallpaper collection](https://frutigeraeroarchive.org/wallpapers). Being available in an archive or social media post is not permission to redistribute. Before releasing a packaged public build, replace or clear any asset without confirmed distribution rights and record the original artist, source link, and applicable terms.
 
 The gallery also links to [KnightAnNi’s Frutiger Aero wallpapers](https://knightanni.itch.io/frutiger-aero-wallpapers), which the artist describes as CC0 and made without AI. This is a discovery link only; none of the pack is bundled or fetched by AeroTab. Personal artwork is supplied by the user and stored locally.
+
+[Frutiger Aero Bubbles And Grass](https://commons.wikimedia.org/wiki/File:Frutiger_Aero_Bubbles_And_Grass.jpg) by ThePixelman, dated 8 October 2014, is marked CC0 on Wikimedia Commons. It is linked for discovery only; the image is not bundled or downloaded automatically.
