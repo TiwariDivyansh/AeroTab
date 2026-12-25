@@ -38,7 +38,7 @@ try{
   await fs.mkdir(ext);
   if(original){
     for(const [name,bytes] of await originalEntries()){const target=path.join(ext,name);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,bytes)}
-  }else for(const item of ['src','content-scripts','icons','wallpapers','sounds','manifest.json','audio-host.html','newtab.html','popup.html','reader.html'])await fs.cp(path.join(repo,item),path.join(ext,item),{recursive:true});
+  }else for(const item of ['src','content-scripts','icons','wallpapers','sounds','manifest.json','audio-host.html','newtab.html','popup.html','reader.html','companion.html'])await fs.cp(path.join(repo,item),path.join(ext,item),{recursive:true});
   const manifestPath=path.join(ext,'manifest.json'),manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));
   manifest.host_permissions.push('http://127.0.0.1/*');
   await fs.writeFile(manifestPath,JSON.stringify(manifest));
@@ -63,8 +63,9 @@ try{
   async function screenshot(c,name){
     if(!process.env.AERO_QA_SCREENSHOT_DIR)return;
     const dir=path.resolve(process.env.AERO_QA_SCREENSHOT_DIR);await fs.mkdir(dir,{recursive:true});
-    const shot=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
-    await fs.writeFile(path.join(dir,name+'.png'),Buffer.from(shot.data,'base64'));
+    const jpeg=process.env.AERO_QA_JPEG==='1';
+    const shot=await c.send('Page.captureScreenshot',{format:jpeg?'jpeg':'png',...(jpeg?{quality:82}:{}),captureBeyondViewport:false});
+    await fs.writeFile(path.join(dir,name+(jpeg?'.jpg':'.png')),Buffer.from(shot.data,'base64'));
   }
   const home=await page(origin+'/newtab.html');
   await until(()=>evaluate(home.c,'Boolean(document.querySelector("#search-form") || document.querySelector("#search-input"))'),'New tab did not render');
@@ -134,6 +135,27 @@ try{
   assert.ok(await evaluate(popup.c,'document.body.scrollHeight<=600'),'Toolbar overflows its expected height');
   await screenshot(popup.c,'popup');
   console.log('PASS: toolbar renders current world and glass settings');
+  const companion=await page(origin+'/companion.html');
+  await companion.c.send('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:false});
+  await until(()=>evaluate(companion.c,'!document.getElementById("play").disabled&&document.getElementById("scene-name").textContent!=="Clearwater"'),'Companion did not initialize');
+  await evaluate(companion.c,'document.getElementById("new-task").value="Read a chapter";document.getElementById("task-form").requestSubmit()');
+  await until(()=>evaluate(companion.c,'document.getElementById("task-list").textContent.includes("Read a chapter")'),'Companion task not added');
+  await evaluate(companion.c,'document.getElementById("notes-section").open=true;document.getElementById("notes").value="Companion note";document.getElementById("notes").dispatchEvent(new Event("input"));document.getElementById("save-note").click()');
+  await until(()=>evaluate(companion.c,'document.getElementById("note-status").textContent==="Saved"'),'Companion note not saved');
+  const focusTab=await page(origin+'/newtab.html?panel=focus');
+  await until(()=>evaluate(focusTab.c,'document.getElementById("notes").value==="Companion note"&&document.getElementById("task-list").textContent.includes("Read a chapter")'),'Companion did not share notes and tasks');
+  await evaluate(focusTab.c,'document.getElementById("notes").value="Other tab note";document.getElementById("notes").dispatchEvent(new Event("input"))');
+  await until(()=>evaluate(companion.c,'document.getElementById("notes").value==="Other tab note"'),'Companion note did not sync');
+  await evaluate(companion.c,'document.getElementById("notes").value="Local draft";document.getElementById("notes").dispatchEvent(new Event("input"))');
+  await evaluate(focusTab.c,'document.getElementById("notes").value="A little space to think.";document.getElementById("notes").dispatchEvent(new Event("input"))');
+  await until(()=>evaluate(companion.c,'!document.getElementById("reload-note").hidden'),'Companion did not detect conflicting note');
+  await evaluate(companion.c,'document.getElementById("save-note").click()');
+  await until(()=>evaluate(companion.c,'document.getElementById("notes").value==="Local draft"&&document.getElementById("note-status").textContent==="Changed in another tab"'),'Companion overwritten draft');
+  await evaluate(companion.c,'document.getElementById("reload-note").click()');
+  await until(()=>evaluate(companion.c,'document.getElementById("notes").value==="A little space to think."'),'Companion note reload failed');
+  assert.ok(await evaluate(companion.c,'document.documentElement.scrollWidth<=320'),'Companion horizontal overflow');
+  await screenshot(companion.c,'companion');
+  console.log('PASS: companion layout, synchronized task/notes, and edit conflict protection');
   // Import two real local image blobs through the file picker used by users.
   const gallery=await page(origin+'/newtab.html?panel=worlds');
   await until(()=>evaluate(gallery.c,'document.querySelector("#personal-mood").options.length>0'),'Personal gallery not initialized');
@@ -142,6 +164,7 @@ try{
   const second=await page(origin+'/newtab.html');
   await until(()=>evaluate(second.c,'document.getElementById("custom-background").style.backgroundImage.includes("blob:")&&document.getElementById("world-name").textContent==="Garden"'),'Personal artwork did not persist across new tabs');
   await until(()=>evaluate(reading,'document.getElementById("scenery").style.background.includes("blob:")'),'Reader did not follow personal artwork');
+  await until(()=>evaluate(companion.c,'document.getElementById("scene-name").textContent==="Garden"&&document.getElementById("scene-image").style.backgroundImage.includes("blob:")'),'Companion did not follow personal artwork');
   const personalPopup=await page(origin+'/popup.html');
   await until(()=>evaluate(personalPopup.c,'document.getElementById("current-world").textContent==="Garden"&&document.querySelector(".world-preview").style.background.includes("blob:")'),'Personal toolbar preview missing');
   await evaluate(gallery.c,'document.getElementById("personal-jump").click()');await delay(300);await screenshot(gallery.c,'personal-library');

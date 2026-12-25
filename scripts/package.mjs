@@ -22,7 +22,7 @@ export function makeZip(entries){
 async function add(entries,name,folder=repo){entries.push([name,await fs.readFile(path.join(folder,name))])}
 export async function originalEntries(){
   const entries=[];
-  for(const file of ['manifest.json','newtab.html','popup.html','reader.html','audio-host.html'])await add(entries,file);
+  for(const file of ['manifest.json','newtab.html','popup.html','reader.html','companion.html','audio-host.html'])await add(entries,file);
   for(const folder of ['src','content-scripts']){
     for(const item of await fs.readdir(path.join(repo,folder),{withFileTypes:true})){
       if(item.isFile()&&/\.(?:mjs|js|css)$/.test(item.name)&&item.name!=='edition.mjs')await add(entries,folder+'/'+item.name);

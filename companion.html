@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aero Companion</title><link rel="stylesheet" href="src/companion.css"><script type="module" src="src/companion.mjs"></script></head>
+<body>
+<header class="mast"><img src="icons/icon-48.png" alt=""><div><h1>Aero Companion</h1><span id="today"></span></div><button id="settings" class="round" aria-label="Customize AeroTab" title="Customize AeroTab">&#9881;</button></header>
+<main>
+<section class="scene" aria-label="Current world"><canvas id="scene-canvas" aria-hidden="true"></canvas><div id="scene-image" aria-hidden="true"></div><div class="scene-caption"><div><h2 id="scene-name">Clearwater</h2><span id="scene-genre">Frutiger Aero</span></div><button class="glass" id="worlds">Worlds</button></div></section>
+<form id="search-form" class="search"><label class="sr-only" for="search">Search or address</label><input id="search" type="text" placeholder="Search or enter an address" autocomplete="off"><button aria-label="Search" title="Search" type="submit" class="orb">&#10140;</button></form>
+<section class="well audio"><div class="section-title"><h2>Ambience</h2><button class="quiet" id="sounds">Library</button></div><div class="record"><button id="play" type="button" class="orb play" aria-label="Play ambience" disabled>&#9654;</button><div class="track"><strong id="sound-name">Clear skies</strong><span id="sound-status">Paused</span></div><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><label class="volume">Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".35" aria-label="Ambience volume"></label></section>
+<details class="well" id="tasks-section" open><summary><span>Tasks</span><span class="count" id="task-count">0 / 0</span></summary><div class="section-body"><form id="task-form" class="inline"><label class="sr-only" for="new-task">New task</label><input id="new-task" placeholder="Add a task" maxlength="200" required><button class="glass" type="submit">Add</button></form><ul id="task-list" class="tasks"></ul><p class="empty" id="task-empty">No tasks yet.</p></div></details>
+<details class="well" id="notes-section"><summary>Notes</summary><div class="section-body"><label class="sr-only" for="notes">Personal notes</label><textarea id="notes" rows="6" maxlength="20000" placeholder="Keep a thought nearby…"></textarea><div class="notes-actions"><span role="status" id="note-status"></span><button class="glass" id="save-note" disabled>Save</button></div><button class="quiet" id="reload-note" hidden>Reload other saved version</button></div></details>
+<details class="well" id="links-section"><summary>Quick links</summary><div class="section-body"><ul id="links" class="links"></ul><p class="empty" id="links-empty">No links added.</p><button class="quiet" id="edit-links">Manage links</button></div></details>
+<p id="status" role="status"></p>
+</main>
+<footer><a href="newtab.html" target="_blank" rel="noopener">Open AeroTab</a><span>Stored on this device</span></footer>
+</body>
+</html>

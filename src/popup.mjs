@@ -65,6 +65,10 @@ try{
   [tab]=await chrome.tabs.query({active:true,currentWindow:true});pattern=sitePattern(tab?.url);
   $('site-name').textContent=pattern?new URL(tab.url).hostname:'Not available on this page';
   $('reader-open').disabled=!pattern;
+  if(chrome.sidePanel?.open&&Number.isInteger(tab?.windowId)){
+    $('companion-open').hidden=false;$('sound-fallback').hidden=true;
+    $('companion-open').onclick=()=>chrome.sidePanel.open({windowId:tab.windowId}).then(()=>window.close()).catch(e=>{$('lens-status').textContent=e.message});
+  }
   config=normalizeLens(await send('lens-status'));renderLens();
 }catch(e){$('lens-status').textContent=e.message}
 

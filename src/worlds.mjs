@@ -1,5 +1,5 @@
 import {INCLUDE_LEGACY} from './edition.mjs';
-// Hand-authored, deterministic Canvas artwork. No downloaded or generative-AI imagery.
+// Deterministic Canvas illustration and atmospheric effects.
 export const WORLDS = [
   { id:'clearwater',name:'Clearwater',genre:'Frutiger Aero',mode:'lake',dark:false,accent:'#007b9c',preview:'linear-gradient(160deg,#159fe2,#dbffff 48%,#84d21a 49%,#09a9c6)',palette:['#148bd6','#95e1fa','#e7fff3','#49b947','#167c64','#048fae'] },
   { id:'aquamarine',name:'Aquamarine',genre:'Frutiger Aqua',mode:'ocean',dark:true,accent:'#81f5ff',preview:'linear-gradient(160deg,#caffff,#12b4c9,#043165)',palette:['#71e8f2','#169ebf','#005577','#04305a'] },

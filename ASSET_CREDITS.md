@@ -1,6 +1,6 @@
 # Asset provenance and credits
 
-This inventory records the pre-existing artwork and music used by the v2 design preview. It is not a license grant. No new third-party wallpapers, music or AI-generated images were added for this revision.
+This inventory records the pre-existing artwork and music used by the v2 design preview. It is not a license grant. No additional third-party artwork or music is bundled in the original-only edition.
 
 | Asset(s) | Attribution or reported source | Status |
 | --- | --- | --- |

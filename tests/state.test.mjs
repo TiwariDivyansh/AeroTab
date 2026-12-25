@@ -106,8 +106,8 @@ test('weather services send only an explicit city or coordinates and respond to 
 test('manifest only requests declared permissions and references real modules',async()=>{
   const manifest=JSON.parse(await readFile(new URL('../manifest.json',import.meta.url),'utf8'));
   assert.equal(manifest.manifest_version,3);assert.equal(manifest.chrome_url_overrides.newtab,'newtab.html');
-  assert.ok(!manifest.host_permissions.includes('<all_urls>'));assert.ok(!manifest.content_scripts);assert.deepEqual(new Set(manifest.optional_host_permissions),new Set([...Object.values(siteOrigins).flat(),'https://*/*','http://*/*']));
-  for(const path of [manifest.chrome_url_overrides.newtab,manifest.background.service_worker,manifest.action.default_popup,...Object.values(manifest.icons)])await access(new URL('../'+path,import.meta.url));
+  assert.ok(!manifest.host_permissions.includes('<all_urls>'));assert.ok(!manifest.content_scripts);assert.ok(manifest.permissions.includes('sidePanel'));assert.deepEqual(new Set(manifest.optional_host_permissions),new Set([...Object.values(siteOrigins).flat(),'https://*/*','http://*/*']));
+  for(const path of [manifest.chrome_url_overrides.newtab,manifest.background.service_worker,manifest.action.default_popup,manifest.side_panel.default_path,...Object.values(manifest.icons)])await access(new URL('../'+path,import.meta.url));
 });
 
 test('companion themes have PNG textures and valid manifests',async()=>{
