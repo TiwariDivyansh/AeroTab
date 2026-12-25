@@ -15,10 +15,32 @@ function toast(message){$('toast').textContent=message;$('toast').hidden=false;c
 async function save(partial){state=normalize({...state,...partial});try{await store.set(partial)}catch{toast('Could not save. Check available browser storage.')}return state}
 function smallButton(text,label,action){const b=element('button','small-button',text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',action);return b}
 function updateClock(){const date=new Date(),h=date.getHours(),m=date.getMinutes(),s=date.getSeconds();$('time').dateTime=date.toISOString();$('time').textContent=(state.use24Hour?String(h).padStart(2,'0'):h%12||12)+':'+String(m).padStart(2,'0');$('period').textContent=state.use24Hour?'':h<12?'AM':'PM';$('date').textContent=date.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});const greeting=h<12?'Good morning':h<18?'Good afternoon':'Good evening';$('greeting').textContent=greeting+(state.userName.trim()?', '+state.userName.trim():'')+'.';if(state.layout.clock&&state.layout.clockStyle==='analog'){const c=$('analog-clock');c.style.setProperty('--hour',(h%12*30+m*.5)+'deg');c.style.setProperty('--minute',(m*6+s*.1)+'deg');c.style.setProperty('--second',(s*6)+'deg');c.setAttribute('aria-label','Analog clock: '+date.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}}
+// Draw the active artwork without overlays so it is easy to judge its composition.
+let previewKey='';
+function renderWorldPreview(){
+  if(activePanel!=='worlds')return;
+  const w=getWorld(state.theme),image=$('world-preview-image'),canvas=$('world-preview-canvas');
+  $('world-preview-name').textContent=customWallpaper?(personalName||'Personal wallpaper'):w.name;
+  $('world-preview-genre').textContent=customWallpaper?'Your artwork · '+w.genre:w.genre;
+  const src=customWallpaper||w.optimized||(w.file?'wallpapers/'+w.file:'');
+  image.style.objectFit=state.artworkFit;
+  image.style.objectPosition=state.artworkPosition+' center';
+  const key=src||w.id;
+  if(key===previewKey)return;
+  previewKey=key;
+  if(src){
+    canvas.hidden=true;image.hidden=false;
+    image.onerror=()=>{if(previewKey!==key)return;image.onerror=null;if(w.thumb&&!customWallpaper&&image.getAttribute('src')!==w.thumb){image.src=w.thumb;return}image.hidden=true;canvas.hidden=false;renderWorld(canvas,w,960,540,1)};
+    image.src=src;
+  }else{
+    image.onerror=null;image.hidden=true;image.removeAttribute('src');canvas.hidden=false;
+    renderWorld(canvas,w,960,540,1);
+  }
+}
 function updateWorld(){
   const w=getWorld(state.theme);document.body.classList.toggle('dark',w.dark);document.body.dataset.world=w.id;document.body.dataset.aesthetic=w.genre;document.body.style.setProperty('--accent',w.accent);$('world-name').textContent=customWallpaper?(personalName||'Personal wallpaper'):w.name;$('world-genre').textContent=customWallpaper?'Your scenery · '+w.genre:w.genre;
   const current=ALL_WORLDS.indexOf(w),next=ALL_WORLDS[(current+1)%ALL_WORLDS.length];$('world-count').textContent=(current+1)+' of '+ALL_WORLDS.length;$('next-world').style.setProperty('--preview',next.preview);$('next-world').title='Next world: '+next.name;scene.set(w,customWallpaper);
-  document.querySelectorAll('.theme-card[data-world]').forEach(btn=>{const selected=btn.dataset.world===w.id&&!customWallpaper;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});artworkGallery?.updateSelection();
+  document.querySelectorAll('.theme-card[data-world]').forEach(btn=>{const selected=btn.dataset.world===w.id&&!customWallpaper;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});artworkGallery?.updateSelection();renderWorldPreview();
 }
 function forgetLegacyArtwork(){try{localStorage.removeItem('aerotab_v2_wallpaper');localStorage.removeItem('aerotab_custom_wallpaper')}catch{}}
 async function refreshArtwork(fallback=''){
@@ -37,7 +59,7 @@ function makeWorldCards(){if(!LEGACY.length){$('archive-collection').hidden=true
   for(const genre of new Set(ALL_WORLDS.map(w=>w.genre))){const option=element('option','',genre);option.value=genre;$('world-filter').append(option)}
   for(const [worlds,container] of [[LEGACY,$('theme-grid')],[WORLDS,$('living-grid')]])for(const w of worlds){
     const button=element('button','theme-card');button.type='button';button.dataset.world=w.id;button.dataset.genre=w.genre;
-    if(w.file){const img=element('img');img.src=w.thumb;img.alt='';img.loading='lazy';img.decoding='async';button.append(img)}else{const canvas=element('canvas');canvas.setAttribute('aria-hidden','true');renderWorld(canvas,w,286,157,1);button.append(canvas)}
+    if(w.file){const img=element('img');img.src=w.thumb;img.alt='';img.loading='lazy';img.decoding='async';button.append(img)}else{const canvas=element('canvas');canvas.setAttribute('aria-hidden','true');renderWorld(canvas,w,480,270,1);button.append(canvas)}
     const copy=element('div');copy.append(element('strong','',w.name),element('small','',w.genre));button.append(copy);button.addEventListener('click',()=>selectWorld(w));const selected=state.theme===w.id&&!customWallpaper;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));container.append(button)
   }
 }
@@ -107,7 +129,7 @@ function renderLayoutControls(){
 }
 function renderArtworkControls(){
   $('artwork-fit').value=state.artworkFit;$('artwork-position').value=state.artworkPosition;
-  $('custom-background').style.backgroundSize=state.artworkFit;$('custom-background').style.backgroundPosition=state.artworkPosition+' center';
+  $('custom-background').style.backgroundSize=state.artworkFit;$('custom-background').style.backgroundPosition=state.artworkPosition+' center';renderWorldPreview();
 }
 function updateAppearance(){document.body.dataset.motion=String(state.motion);document.body.dataset.contrast=String(state.highContrastBackplates);scene.setMotion(state.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches);applyLayout();renderArtworkControls()}
 function renderSettings(){$('name').value=state.userName;$('time-format').checked=state.use24Hour;$('motion').checked=state.motion;$('contrast').checked=state.highContrastBackplates;$('weather-unit').value=state.weatherUnit;$('city').value=state.weatherLocation?.name||'';renderLayoutControls()}
@@ -141,6 +163,7 @@ function bind(){
   $('search-form').addEventListener('submit',e=>{e.preventDefault();const url=searchTarget($('search').value,state.engine);if(url)location.assign(url)});$('engine').addEventListener('change',()=>save({engine:$('engine').value}));
   $('open-settings').addEventListener('click',()=>openPanel('settings'));$('weather-button').addEventListener('click',()=>{openPanel('settings');$('weather-settings').scrollIntoView({block:'nearest'})});
   $('world-filter').addEventListener('change',filterWorlds);
+  $('preview-scenic').addEventListener('click',()=>{closePanel();scenic(true)});
   document.querySelectorAll('[data-panel],[data-tab]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel||b.dataset.tab)));$('close-panel').addEventListener('click',closePanel);$('panel-backdrop').addEventListener('click',closePanel);document.addEventListener('keydown',keyHandler);
   $('scenic').addEventListener('click',()=>scenic(true));$('leave-scenic').addEventListener('click',()=>scenic(false));$('next-world').addEventListener('click',()=>selectWorld(ALL_WORLDS[(ALL_WORLDS.findIndex(w=>w.id===state.theme)+1)%ALL_WORLDS.length]));
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,textarea,select,#panel,label,summary')&&!activePanel)scene.ripple(e.clientX,e.clientY)});
